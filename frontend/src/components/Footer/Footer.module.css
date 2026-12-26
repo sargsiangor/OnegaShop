@@ -153,6 +153,15 @@
 @media (max-width: 640px) {
   .footer {
     padding: 2.35rem 1.1rem calc(1.75rem + env(safe-area-inset-bottom, 0px));
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    background: linear-gradient(
+      180deg,
+      rgba(255, 252, 249, 0.94) 0%,
+      rgba(var(--salmon-rgb), 0.1) 58%,
+      rgba(var(--salmon-soft-rgb), 0.16) 100%
+    );
+    transition: border-color 0.35s ease, box-shadow 0.35s ease;
   }
 
   .container {

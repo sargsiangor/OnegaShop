@@ -35,6 +35,8 @@ export const HERO_ROTATION_INTERVAL_MS = 30_000;
 
 export const HERO_THEME_EVENT = 'onega-hero-theme-change';
 
+const HERO_ASSET_VERSION = 'v=2';
+
 /**
  * Main-page hero themes paired with images in /public/hero_background/.
  * Starts with salmon_default.jpg and cycles every HERO_ROTATION_INTERVAL_MS.
@@ -44,8 +46,8 @@ export const HERO_THEMES: HeroTheme[] = [
   {
     id: 'salmon',
     label: 'Soft Salmon',
-    image: '/hero_background/salmon_default.jpg',
-    mobileImage: '/hero_background/salmon_default_mobile.jpg',
+    image: `/hero_background/salmon_default.jpg?${HERO_ASSET_VERSION}`,
+    mobileImage: `/hero_background/salmon_default_mobile.jpg?${HERO_ASSET_VERSION}`,
     imagePosition: 'center 24%',
     mobileImagePosition: 'center 35%',
     headerInk: 'dark',
@@ -62,8 +64,8 @@ export const HERO_THEMES: HeroTheme[] = [
   {
     id: 'light_red',
     label: 'Crimson Velvet',
-    image: '/hero_background/light_red.jpg',
-    mobileImage: '/hero_background/light_red_mobile.jpg',
+    image: `/hero_background/light_red.jpg?${HERO_ASSET_VERSION}`,
+    mobileImage: `/hero_background/light_red_mobile.jpg?${HERO_ASSET_VERSION}`,
     imagePosition: 'center 38%',
     mobileImagePosition: 'center 22%',
     headerInk: 'light',
@@ -80,8 +82,8 @@ export const HERO_THEMES: HeroTheme[] = [
   {
     id: 'magenta',
     label: 'Velvet Rose Magenta',
-    image: '/hero_background/magenta.jpg',
-    mobileImage: '/hero_background/magenta_mobile.jpg',
+    image: `/hero_background/magenta.jpg?${HERO_ASSET_VERSION}`,
+    mobileImage: `/hero_background/magenta_mobile.jpg?${HERO_ASSET_VERSION}`,
     imagePosition: 'center 26%',
     mobileImagePosition: 'center 26%',
     headerInk: 'light',
@@ -98,8 +100,8 @@ export const HERO_THEMES: HeroTheme[] = [
   {
     id: 'light_purple',
     label: 'Lavender Iris',
-    image: '/hero_background/light_purple.jpg',
-    mobileImage: '/hero_background/light_purple_mobile.jpg',
+    image: `/hero_background/light_purple.jpg?${HERO_ASSET_VERSION}`,
+    mobileImage: `/hero_background/light_purple_mobile.jpg?${HERO_ASSET_VERSION}`,
     imagePosition: 'center 24%',
     mobileImagePosition: 'center 26%',
     headerInk: 'light',
@@ -116,8 +118,8 @@ export const HERO_THEMES: HeroTheme[] = [
   {
     id: 'light_blue',
     label: 'Azure Lagoon',
-    image: '/hero_background/light_blue.jpg',
-    mobileImage: '/hero_background/light_blue_mobile.jpg',
+    image: `/hero_background/light_blue.jpg?${HERO_ASSET_VERSION}`,
+    mobileImage: `/hero_background/light_blue_mobile.jpg?${HERO_ASSET_VERSION}`,
     imagePosition: 'center 42%',
     mobileImagePosition: 'center 35%',
     headerInk: 'light',
@@ -134,8 +136,8 @@ export const HERO_THEMES: HeroTheme[] = [
   {
     id: 'light_green',
     label: 'Botanical Sage',
-    image: '/hero_background/light_green.jpg',
-    mobileImage: '/hero_background/light_green_mobile.jpg',
+    image: `/hero_background/light_green.jpg?${HERO_ASSET_VERSION}`,
+    mobileImage: `/hero_background/light_green_mobile.jpg?${HERO_ASSET_VERSION}`,
     imagePosition: 'center 32%',
     mobileImagePosition: 'center 32%',
     headerInk: 'light',
@@ -152,8 +154,8 @@ export const HERO_THEMES: HeroTheme[] = [
   {
     id: 'light_yellow',
     label: 'Sunlit Amber',
-    image: '/hero_background/light_yellow.jpg',
-    mobileImage: '/hero_background/light_yellow_mobile.jpg',
+    image: `/hero_background/light_yellow.jpg?${HERO_ASSET_VERSION}`,
+    mobileImage: `/hero_background/light_yellow_mobile.jpg?${HERO_ASSET_VERSION}`,
     imagePosition: 'center 42%',
     mobileImagePosition: 'center 24%',
     headerInk: 'light',
@@ -170,8 +172,8 @@ export const HERO_THEMES: HeroTheme[] = [
   {
     id: 'light_brown',
     label: 'Warm Caramel',
-    image: '/hero_background/light_brown.jpg',
-    mobileImage: '/hero_background/light_brown_mobile.jpg',
+    image: `/hero_background/light_brown.jpg?${HERO_ASSET_VERSION}`,
+    mobileImage: `/hero_background/light_brown_mobile.jpg?${HERO_ASSET_VERSION}`,
     imagePosition: 'center 35%',
     mobileImagePosition: 'center 30%',
     headerInk: 'light',
@@ -188,8 +190,8 @@ export const HERO_THEMES: HeroTheme[] = [
   {
     id: 'light_gray',
     label: 'Pearl Slate',
-    image: '/hero_background/light_gray.jpg',
-    mobileImage: '/hero_background/light_gray_mobile.jpg',
+    image: `/hero_background/light_gray.jpg?${HERO_ASSET_VERSION}`,
+    mobileImage: `/hero_background/light_gray_mobile.jpg?${HERO_ASSET_VERSION}`,
     imagePosition: 'center 42%',
     mobileImagePosition: 'center 30%',
     headerInk: 'light',
@@ -206,8 +208,8 @@ export const HERO_THEMES: HeroTheme[] = [
   {
     id: 'black',
     label: 'Velvet Obsidian',
-    image: '/hero_background/black.jpg',
-    mobileImage: '/hero_background/black_mobile.jpg',
+    image: `/hero_background/black.jpg?${HERO_ASSET_VERSION}`,
+    mobileImage: `/hero_background/black_mobile.jpg?${HERO_ASSET_VERSION}`,
     imagePosition: 'center 26%',
     mobileImagePosition: 'center 24%',
     headerInk: 'light',
@@ -320,17 +322,18 @@ function transitionToThemeColors(theme: HeroTheme, durationMs: number): void {
     typeof window.matchMedia === 'function' &&
     window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  if (durationMs <= 0 || prefersReducedMotion || !currentRgbState) {
+  const mobile = isMobileViewport();
+  // On mobile, stepping root CSS variables across multiple rAF ticks invalidates
+  // compositor tiles and fights CSS transitions, causing visible color blinking and
+  // frame drops. Apply the target tokens in ONE clean atomic write on mobile so
+  // native CSS transitions handle borders/colors/shadows smoothly with zero flicker.
+  if (mobile || durationMs <= 0 || prefersReducedMotion || !currentRgbState) {
     writeRgbStateToRoot(target);
     return;
   }
 
-  const mobile = isMobileViewport();
-  // On mobile, mutating root CSS custom properties at 60fps causes full-document
-  // style recalculation & blur repaints on every frame. Cap duration and throttle
-  // updates (~18fps mobile / ~30fps desktop) so color transitions stay silky without lag.
-  const effectiveDuration = mobile ? Math.min(durationMs, 550) : Math.min(durationMs, 2200);
-  const minFrameIntervalMs = mobile ? 55 : 32;
+  const effectiveDuration = Math.min(durationMs, 1800);
+  const minFrameIntervalMs = 32;
 
   const startState: ThemeRgbState = {
     salmon: [...currentRgbState.salmon] as RgbTuple,

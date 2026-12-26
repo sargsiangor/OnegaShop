@@ -136,9 +136,9 @@ export default function CosmeticsPhysicsHero() {
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const isMobileDevice =
       window.innerWidth < 768 || window.matchMedia('(pointer: coarse)').matches;
-    const dpr = Math.min(window.devicePixelRatio || 1, isMobileDevice ? 1.5 : 2);
-    const sprites = createCosmeticSpriteMap(isMobileDevice ? 1.5 : 2);
-    const maxBodies = isMobileDevice ? 14 : MAX_BODIES;
+    const dpr = Math.min(window.devicePixelRatio || 1, isMobileDevice ? 1.25 : 2);
+    const sprites = createCosmeticSpriteMap(isMobileDevice ? 1.25 : 2);
+    const maxBodies = isMobileDevice ? 12 : MAX_BODIES;
 
     const getSize = () => ({
       width: section.clientWidth,
@@ -288,6 +288,7 @@ export default function CosmeticsPhysicsHero() {
 
       Matter.Composite.add(world, body);
       cosmeticBodiesRef.current.push(body);
+      wakePhysics();
 
       while (cosmeticBodiesRef.current.length > maxBodies) {
         const oldest = cosmeticBodiesRef.current.shift();
@@ -306,12 +307,13 @@ export default function CosmeticsPhysicsHero() {
         });
         Matter.Body.setAngularVelocity(body, (Math.random() - 0.5) * 0.25);
       }
+      wakePhysics();
     };
     shakeAllRef.current = shakeAll;
 
     // Staggered luxury cascade from the ceiling on load
     const spawnTimers: ReturnType<typeof setTimeout>[] = [];
-    const initialCount = width < 640 ? 9 : INITIAL_ORDER.length;
+    const initialCount = width < 640 ? 7 : INITIAL_ORDER.length;
     for (let i = 0; i < initialCount; i++) {
       const kind = INITIAL_ORDER[i % INITIAL_ORDER.length];
       const spec = COSMETIC_SPECS.find((item) => item.kind === kind) || COSMETIC_SPECS[0];
@@ -376,6 +378,7 @@ export default function CosmeticsPhysicsHero() {
     };
 
     const handlePointerDown = (e: PointerEvent) => {
+      wakePhysics();
       const pt = getCanvasPoint(e.clientX, e.clientY);
       const isTouch = e.pointerType === 'touch';
       const hit = findHitBody(pt, isTouch ? 16 : 0);
@@ -444,6 +447,7 @@ export default function CosmeticsPhysicsHero() {
       boundaries = createBoundaries(width, height);
       Matter.Composite.add(world, boundaries);
       syncCardCollider();
+      wakePhysics();
     });
     resizeObserver.observe(section);
     if (heroCardRef.current) {
@@ -454,6 +458,15 @@ export default function CosmeticsPhysicsHero() {
     const sparkles: SparkleParticle[] = [];
     let rafId = 0;
     let lastTime = performance.now();
+    let settledFrames = 0;
+    let physicsAwake = true;
+    const targetFrameMs = isMobileDevice ? 30 : 0;
+
+    const wakePhysics = () => {
+      settledFrames = 0;
+      physicsAwake = true;
+      ensureLoopRunning();
+    };
 
     const drawFourPointStar = (
       context: CanvasRenderingContext2D,
@@ -478,19 +491,24 @@ export default function CosmeticsPhysicsHero() {
     };
 
     const render = (now: number) => {
-      if (!isVisible || document.hidden) {
+      if (!isVisible || document.hidden || !physicsAwake) {
         rafId = 0;
         return;
       }
 
       rafId = requestAnimationFrame(render);
-      const delta = Math.min(now - lastTime, 32);
+      const rawDelta = now - lastTime;
+      if (targetFrameMs > 0 && rawDelta < targetFrameMs) {
+        return;
+      }
+      const delta = Math.min(rawDelta, 32);
       lastTime = now;
 
       Matter.Engine.update(engine, delta);
 
       const palette = sparkleColorsRef.current;
-      const maxSparkles = isMobileDevice ? 22 : 64;
+      const maxSparkles = isMobileDevice ? 18 : 64;
+      let maxMotion = 0;
 
       for (const body of cosmeticBodiesRef.current) {
         if (body.position.y > height + 180 || body.position.x < -160 || body.position.x > width + 160) {
@@ -502,6 +520,8 @@ export default function CosmeticsPhysicsHero() {
         }
 
         const speed = Math.hypot(body.velocity.x, body.velocity.y);
+        const motion = speed + Math.abs(body.angularVelocity) * 8;
+        if (motion > maxMotion) maxMotion = motion;
         if (speed > 8.5 && sparkles.length < maxSparkles && Math.random() < 0.45) {
           sparkles.push({
             x: body.position.x + (Math.random() - 0.5) * 26,
@@ -570,10 +590,29 @@ export default function CosmeticsPhysicsHero() {
       }
 
       ctx.restore();
+
+      // Auto-sleep physics once cosmetics settle so mobile scrolling & theme switches use 0% canvas CPU/GPU
+      if (
+        !heldBody &&
+        sparkles.length === 0 &&
+        cosmeticBodiesRef.current.length >= initialCount &&
+        maxMotion < 0.14
+      ) {
+        settledFrames += 1;
+        if (settledFrames > (isMobileDevice ? 24 : 50)) {
+          physicsAwake = false;
+          if (rafId !== 0) {
+            cancelAnimationFrame(rafId);
+            rafId = 0;
+          }
+        }
+      } else {
+        settledFrames = 0;
+      }
     };
 
     const ensureLoopRunning = () => {
-      if (isVisible && !document.hidden && rafId === 0) {
+      if (isVisible && !document.hidden && physicsAwake && rafId === 0) {
         lastTime = performance.now();
         rafId = requestAnimationFrame(render);
       }
