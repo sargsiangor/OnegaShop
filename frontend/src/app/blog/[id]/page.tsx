@@ -4,6 +4,8 @@ import React, { useEffect, useState } from 'react';
 import { useParams } from 'next/navigation';
 import styles from './blog.module.css';
 import { useLanguage } from '@/context/LanguageContext';
+import { useTheme } from '@/context/ThemeContext';
+import { HERO_THEMES } from '@/config/heroThemes';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X } from 'lucide-react';
 
@@ -11,6 +13,7 @@ export default function BlogPostPage() {
   const params = useParams();
   const id = params?.id as string;
   const { lang } = useLanguage();
+  const { themeIndex, selectTheme } = useTheme();
 
   const [post, setPost] = useState<any | null>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -80,9 +83,26 @@ export default function BlogPostPage() {
           )}
 
           <div className={styles.header}>
+            <div className={styles.headerTopRow}>
+              <div className={styles.date}>{new Date(post.date).toLocaleDateString()}</div>
+              <div className={styles.themeDots} role="group" aria-label="Color theme selector">
+                {HERO_THEMES.map((theme, idx) => (
+                  <button
+                    key={theme.id}
+                    type="button"
+                    className={`${styles.themeDot} ${
+                      idx === themeIndex ? styles.themeDotActive : ''
+                    }`}
+                    style={{ backgroundColor: theme.salmon }}
+                    onClick={() => selectTheme(idx)}
+                    aria-label={`Select ${theme.label} theme`}
+                    title={theme.label}
+                  />
+                ))}
+              </div>
+            </div>
             <h1 className={styles.title}>{title}</h1>
             {subtitle && <h3 className={styles.subtitle}>{subtitle}</h3>}
-            <div className={styles.date}>{new Date(post.date).toLocaleDateString()}</div>
           </div>
 
           <div className={styles.content}>
@@ -91,7 +111,7 @@ export default function BlogPostPage() {
 
           {secondaryImages.length > 0 && (
             <div>
-              <h3 style={{ marginBottom: '1rem', color: '#ff7e67' }}>{blogCopy.gallery}</h3>
+              <h3 className={styles.galleryHeading}>{blogCopy.gallery}</h3>
               <div className={styles.galleryGrid}>
                 {displayedImages.map((img: string, idx: number) => {
                   const isLast = idx === 2 && showMore;

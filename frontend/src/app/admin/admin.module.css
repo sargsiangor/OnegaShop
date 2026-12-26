@@ -2311,6 +2311,15 @@
     gap: 0.5rem;
   }
 
+  .themeDots {
+    padding: 0.4rem 0.56rem;
+    gap: 0.3rem;
+  }
+
+  .themeDotActive {
+    width: 18px;
+  }
+
   .armsoftHeaderPill {
     padding: 0.48rem 0.8rem;
     gap: 0.5rem;

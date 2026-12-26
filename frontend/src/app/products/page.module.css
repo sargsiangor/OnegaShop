@@ -704,8 +704,17 @@
   }
 
   .themeDots {
-    padding: 0.42rem 0.6rem;
-    gap: 0.38rem;
+    padding: 0.4rem 0.56rem;
+    gap: 0.3rem;
+  }
+
+  .themeDot {
+    width: 9px;
+    height: 9px;
+  }
+
+  .themeDotActive {
+    width: 18px;
   }
 
   .activeChipsBar {

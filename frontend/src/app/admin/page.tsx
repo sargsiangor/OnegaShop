@@ -20,12 +20,8 @@ import {
 } from 'lucide-react';
 import { useLanguage } from '@/context/LanguageContext';
 import { useAuth } from '@/context/AuthContext';
-import {
-  HERO_THEMES,
-  HERO_ROTATION_INTERVAL_MS,
-  applyColorThemeOnly,
-  resetMainPageTheme,
-} from '@/config/heroThemes';
+import { useTheme } from '@/context/ThemeContext';
+import { HERO_THEMES } from '@/config/heroThemes';
 import { useAdminText, formatArmsoftSyncAgo } from './adminI18n';
 import AdminProductForm from './AdminProductForm';
 import AdminProductList from './AdminProductList';
@@ -99,38 +95,11 @@ export default function AdminDashboard() {
   const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const formRef = useRef<HTMLDivElement>(null);
 
-  // Color-only theme cycling every 30s on /admin until the user manually picks a color (same as /products)
-  const [themeIndex, setThemeIndex] = useState(0);
-  const [isThemeLocked, setIsThemeLocked] = useState(false);
-  const hasMountedThemeRef = useRef(false);
-  const transitionDurationRef = useRef(0);
-
-  useEffect(() => {
-    const activeTheme = HERO_THEMES[themeIndex] || HERO_THEMES[0];
-    const duration = hasMountedThemeRef.current ? transitionDurationRef.current : 0;
-    hasMountedThemeRef.current = true;
-    applyColorThemeOnly(activeTheme, duration);
-  }, [themeIndex]);
-
-  useEffect(() => {
-    return () => {
-      resetMainPageTheme();
-    };
-  }, []);
-
-  useEffect(() => {
-    if (isThemeLocked) return;
-    const timer = setInterval(() => {
-      transitionDurationRef.current = 4200;
-      setThemeIndex((prev) => (prev + 1) % HERO_THEMES.length);
-    }, HERO_ROTATION_INTERVAL_MS);
-    return () => clearInterval(timer);
-  }, [isThemeLocked]);
+  // Shared site-wide color theme synced across all pages
+  const { themeIndex, selectTheme } = useTheme();
 
   const handleSelectTheme = (idx: number) => {
-    transitionDurationRef.current = 1100;
-    setThemeIndex(idx);
-    setIsThemeLocked(true);
+    selectTheme(idx);
   };
 
   const notify = useCallback((message: string, type: 'success' | 'error') => {

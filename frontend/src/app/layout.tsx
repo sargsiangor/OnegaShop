@@ -11,6 +11,7 @@ import { AuthProvider } from "@/context/AuthContext";
 import { LanguageProvider } from "@/context/LanguageContext";
 import { CategoriesProvider } from "@/context/CategoriesContext";
 import { CartProvider } from "@/context/CartContext";
+import { ThemeProvider } from "@/context/ThemeContext";
 import { LoginModalWrapper, FavoritesDrawerWrapper } from "./ClientWrappers";
 import CartDrawer from "@/components/CartDrawer/CartDrawer";
 import Footer from "@/components/Footer/Footer";
@@ -77,19 +78,21 @@ export default function RootLayout({
         </div>
 
         <LanguageProvider>
-          <AnalyticsTracker />
-          <CategoriesProvider>
-            <AuthProvider>
-              <CartProvider>
-                <Header />
-                <main>{children}</main>
-                <Footer />
-                <LoginModalWrapper />
-                <FavoritesDrawerWrapper />
-                <CartDrawer />
-              </CartProvider>
-            </AuthProvider>
-          </CategoriesProvider>
+          <ThemeProvider>
+            <AnalyticsTracker />
+            <CategoriesProvider>
+              <AuthProvider>
+                <CartProvider>
+                  <Header />
+                  <main>{children}</main>
+                  <Footer />
+                  <LoginModalWrapper />
+                  <FavoritesDrawerWrapper />
+                  <CartDrawer />
+                </CartProvider>
+              </AuthProvider>
+            </CategoriesProvider>
+          </ThemeProvider>
         </LanguageProvider>
       </body>
     </html>

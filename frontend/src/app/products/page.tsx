@@ -24,12 +24,8 @@ import CategorySidebar, {
 import { translateCategory } from '@/utils/categoryTranslations';
 import { useCategories } from '@/context/CategoriesContext';
 import { trackStoreEvent } from '@/utils/analytics';
-import {
-  HERO_THEMES,
-  HERO_ROTATION_INTERVAL_MS,
-  applyColorThemeOnly,
-  resetMainPageTheme,
-} from '@/config/heroThemes';
+import { useTheme } from '@/context/ThemeContext';
+import { HERO_THEMES } from '@/config/heroThemes';
 
 const MOBILE_QUICK_CATEGORIES: Array<{
   id: string;
@@ -109,34 +105,14 @@ function ProductsPageContent() {
   filtersRef.current = filters;
   searchQueryRef.current = searchQuery;
 
-  // Color-only theme cycling every 30s on /products until the user manually picks a color
-  const [themeIndex, setThemeIndex] = useState(0);
-  const [isThemeLocked, setIsThemeLocked] = useState(false);
-  const hasMountedThemeRef = useRef(false);
-  const transitionDurationRef = useRef(0);
-
-  useEffect(() => {
-    const activeTheme = HERO_THEMES[themeIndex] || HERO_THEMES[0];
-    const duration = hasMountedThemeRef.current ? transitionDurationRef.current : 0;
-    hasMountedThemeRef.current = true;
-    applyColorThemeOnly(activeTheme, duration);
-  }, [themeIndex]);
+  // Shared site-wide color theme synced across all pages
+  const { themeIndex, selectTheme } = useTheme();
 
   useEffect(() => {
     return () => {
       if (urlSyncTimerRef.current) clearTimeout(urlSyncTimerRef.current);
-      resetMainPageTheme();
     };
   }, []);
-
-  useEffect(() => {
-    if (isThemeLocked) return;
-    const timer = setInterval(() => {
-      transitionDurationRef.current = 4200;
-      setThemeIndex((prev) => (prev + 1) % HERO_THEMES.length);
-    }, HERO_ROTATION_INTERVAL_MS);
-    return () => clearInterval(timer);
-  }, [isThemeLocked]);
 
   // Body scroll-lock & Escape key handler for mobile filter drawer
   useEffect(() => {
@@ -166,9 +142,7 @@ function ProductsPageContent() {
   }, []);
 
   const handleSelectTheme = (idx: number) => {
-    transitionDurationRef.current = 1100;
-    setThemeIndex(idx);
-    setIsThemeLocked(true);
+    selectTheme(idx);
   };
 
   // Read filters from URL search params (initial load, MegaMenu navigation, Back/Forward)

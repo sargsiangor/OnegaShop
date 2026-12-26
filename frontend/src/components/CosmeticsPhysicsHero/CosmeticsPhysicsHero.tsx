@@ -6,12 +6,8 @@ import Matter from 'matter-js';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowRight, Sparkles, RotateCcw, Plus, Hand, ChevronDown } from 'lucide-react';
 import { useLanguage } from '@/context/LanguageContext';
-import {
-  HERO_THEMES,
-  HERO_ROTATION_INTERVAL_MS,
-  applyMainPageTheme,
-  resetMainPageTheme,
-} from '@/config/heroThemes';
+import { useTheme } from '@/context/ThemeContext';
+import { HERO_THEMES } from '@/config/heroThemes';
 import {
   COSMETIC_SPECS,
   CosmeticSpec,
@@ -67,42 +63,30 @@ export default function CosmeticsPhysicsHero() {
   const spawnItemRef = useRef<((spec: CosmeticSpec, xRatio?: number, yOffset?: number) => void) | null>(null);
   const shakeAllRef = useRef<(() => void) | null>(null);
 
-  const [themeIndex, setThemeIndex] = useState(0);
-  const activeTheme = HERO_THEMES[themeIndex] || HERO_THEMES[0];
+  const { themeIndex, activeTheme, activeHeroInk, isMobileHero, selectTheme } = useTheme();
   const sparkleColorsRef = useRef<string[]>(activeTheme.sparkleColors);
-  const hasMountedThemeRef = useRef(false);
-  const transitionDurationRef = useRef(0);
+  const [loadedIndices, setLoadedIndices] = useState<number[]>(() => [themeIndex]);
 
   const [selectedItem, setSelectedItem] = useState<CosmeticSpec | null>(null);
   const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  // Sync main-page-only CSS variables with the active hero theme (silky perceptual RGB glide)
   useEffect(() => {
     sparkleColorsRef.current = activeTheme.sparkleColors;
-    const duration = hasMountedThemeRef.current ? transitionDurationRef.current : 0;
-    hasMountedThemeRef.current = true;
-    applyMainPageTheme(activeTheme, duration);
   }, [activeTheme]);
 
-  // Reset theme variables immediately when leaving the main page (/)
+  // Mount active theme immediately and gently warm up the next theme after initial paint
+  // so mobile never downloads all 10 high-res backgrounds at once.
   useEffect(() => {
-    return () => {
-      resetMainPageTheme();
-    };
-  }, []);
-
-  // Rotate hero background & synchronized accent color every 30s (resets timer on manual pick)
-  useEffect(() => {
-    const timer = setInterval(() => {
-      transitionDurationRef.current = 4200;
-      setThemeIndex((prev) => (prev + 1) % HERO_THEMES.length);
-    }, HERO_ROTATION_INTERVAL_MS);
-    return () => clearInterval(timer);
+    setLoadedIndices((prev) => (prev.includes(themeIndex) ? prev : [...prev, themeIndex]));
+    const nextIdx = (themeIndex + 1) % HERO_THEMES.length;
+    const warmTimer = setTimeout(() => {
+      setLoadedIndices((prev) => (prev.includes(nextIdx) ? prev : [...prev, nextIdx]));
+    }, 2800);
+    return () => clearTimeout(warmTimer);
   }, [themeIndex]);
 
   const handleSelectTheme = (idx: number) => {
-    transitionDurationRef.current = 1100;
-    setThemeIndex(idx);
+    selectTheme(idx);
   };
 
   const showItemToast = useCallback((spec: CosmeticSpec) => {
@@ -658,18 +642,27 @@ export default function CosmeticsPhysicsHero() {
 
   return (
     <section ref={sectionRef} className={styles.heroSection}>
-      {/* Smooth Crossfading Hero Background Photo Stack (rotates every 30s) */}
+      {/* Smooth Crossfading Hero Background Photo Stack (mobile uses *_mobile.jpg exclusively) */}
       <div className={styles.heroBgLayer} aria-hidden="true">
-        {HERO_THEMES.map((theme, idx) => (
-          <img
-            key={theme.id}
-            src={theme.image}
-            alt=""
-            className={`${styles.heroBgImage} ${idx === themeIndex ? styles.heroBgImageActive : ''}`}
-            style={{ objectPosition: theme.imagePosition }}
-            loading={idx === 0 ? 'eager' : 'lazy'}
-          />
-        ))}
+        {HERO_THEMES.map((theme, idx) => {
+          const shouldMount = idx === themeIndex || loadedIndices.includes(idx);
+          if (!shouldMount) return null;
+          return (
+            <picture key={theme.id} className={styles.heroBgPicture}>
+              <source media="(max-width: 768px)" srcSet={theme.mobileImage} />
+              <img
+                src={theme.image}
+                alt=""
+                className={`${styles.heroBgImage} ${idx === themeIndex ? styles.heroBgImageActive : ''}`}
+                style={{
+                  objectPosition: isMobileHero ? theme.mobileImagePosition : theme.imagePosition,
+                }}
+                decoding="async"
+                fetchPriority={idx === themeIndex ? 'high' : 'low'}
+              />
+            </picture>
+          );
+        })}
         <div className={styles.heroPhotoVeil} />
       </div>
 
@@ -693,7 +686,7 @@ export default function CosmeticsPhysicsHero() {
         <motion.div
           ref={heroCardRef}
           className={`${styles.heroCard} ${
-            activeTheme.headerInk === 'light' ? styles.heroCardDark : ''
+            activeHeroInk === 'light' ? styles.heroCardDark : ''
           }`}
           initial={{ opacity: 0, y: 26, scale: 0.97 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
@@ -706,7 +699,7 @@ export default function CosmeticsPhysicsHero() {
         <button
           type="button"
           className={`${styles.scrollCueBtn} ${
-            activeTheme.headerInk === 'light' ? styles.scrollCueBtnDark : ''
+            activeHeroInk === 'light' ? styles.scrollCueBtnDark : ''
           }`}
           onClick={() => {
             window.scrollTo({ top: window.innerHeight * 0.92, behavior: 'smooth' });
@@ -743,7 +736,7 @@ export default function CosmeticsPhysicsHero() {
       {/* Top-right Physics Controls & Theme Swatch Indicator */}
       <div
         className={`${styles.controlsBar} ${
-          activeTheme.headerInk === 'light' ? styles.controlsBarDark : ''
+          activeHeroInk === 'light' ? styles.controlsBarDark : ''
         }`}
       >
         <div className={styles.themeDots} role="group" aria-label="Hero theme selector">
