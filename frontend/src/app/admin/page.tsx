@@ -5,6 +5,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import {
   Package,
   ShoppingBag,
+  Percent,
   FolderTree,
   BarChart3,
   Layers,
@@ -17,6 +18,7 @@ import {
   TrendingUp,
   CheckCircle2,
   AlertCircle,
+  AlertTriangle,
 } from 'lucide-react';
 import { useLanguage } from '@/context/LanguageContext';
 import { useAuth } from '@/context/AuthContext';
@@ -29,6 +31,7 @@ import AdminImportModal from './AdminImportModal';
 import AdminArmsoftModal from './AdminArmsoftModal';
 import AdminBackupModal from './AdminBackupModal';
 import AdminOrdersTable from './AdminOrdersTable';
+import AdminDiscountManager from './AdminDiscountManager';
 import AdminCategoryManager from './AdminCategoryManager';
 import AdminAnalyticsDashboard from './AdminAnalyticsDashboard';
 import AdminCollectionsList from './AdminCollectionsList';
@@ -36,6 +39,18 @@ import AdminBlogList from './AdminBlogList';
 import styles from './admin.module.css';
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3000';
+const DISMISSED_WARNING_RUN_KEY = 'onega_dismissed_armsoft_warning_run';
+
+interface PriceChangeDiscountWarning {
+  productId: number;
+  name: string;
+  previousPrice: number;
+  nextPrice: number;
+  manualDiscountPrice: number | null;
+  exceedsNewPrice: boolean;
+  activeRuleNames: string[];
+  message: string;
+}
 
 interface SummaryMetrics {
   totalProducts: number;
@@ -47,6 +62,7 @@ interface SummaryMetrics {
   totalOrders: number;
   totalCollections: number;
   totalBlogs: number;
+  activeDiscounts: number;
 }
 
 export default function AdminDashboard() {
@@ -55,7 +71,7 @@ export default function AdminDashboard() {
   const t = useAdminText(lang);
 
   const [activeTab, setActiveTab] = useState<
-    'products' | 'orders' | 'categories' | 'analytics' | 'collections' | 'blog'
+    'products' | 'orders' | 'discounts' | 'categories' | 'analytics' | 'collections' | 'blog'
   >('products');
   const [editingProduct, setEditingProduct] = useState<any | null>(null);
   const [isProductFormOpen, setIsProductFormOpen] = useState(false);
@@ -64,12 +80,23 @@ export default function AdminDashboard() {
   const [isBackupOpen, setIsBackupOpen] = useState(false);
   const [refreshKey, setRefreshKey] = useState(0);
   const [nowMs, setNowMs] = useState(() => Date.now());
+  const [catalogCache, setCatalogCache] = useState<any[]>([]);
+  const [dismissedWarningRunId, setDismissedWarningRunId] = useState<string | null>(() => {
+    if (typeof window === 'undefined') return null;
+    try {
+      return window.localStorage.getItem(DISMISSED_WARNING_RUN_KEY);
+    } catch {
+      return null;
+    }
+  });
   const [armsoftSummary, setArmsoftSummary] = useState<{
     configured: boolean;
     autoSyncEnabled: boolean;
     shopOffline: boolean;
     lastSyncedAt: string | null;
     nextScheduledSyncAt: string | null;
+    priceChangeWarnings: PriceChangeDiscountWarning[];
+    priceChangeWarningsRunId: string | null;
   } | null>(null);
   const [backupSummary, setBackupSummary] = useState<{
     count: number;
@@ -87,6 +114,7 @@ export default function AdminDashboard() {
     totalOrders: 0,
     totalCollections: 0,
     totalBlogs: 0,
+    activeDiscounts: 0,
   });
 
   const [toast, setToast] = useState<{ message: string; type: 'success' | 'error' } | null>(
@@ -119,19 +147,22 @@ export default function AdminDashboard() {
   const fetchMetrics = useCallback(async () => {
     if (!isAuthenticated) return;
     try {
-      const [productsRes, ordersRes, colsRes, blogsRes, armsoftRes, backupRes] = await Promise.all([
-        fetch(`${API_URL}/api/admin/products`, { credentials: 'include' }),
-        fetch(`${API_URL}/api/admin/orders`, { credentials: 'include' }),
-        fetch(`${API_URL}/api/admin/collections`, { credentials: 'include' }),
-        fetch(`${API_URL}/api/admin/blogs`, { credentials: 'include' }),
-        fetch(`${API_URL}/api/admin/armsoft/status`, { credentials: 'include' }),
-        fetch(`${API_URL}/api/admin/backups`, { credentials: 'include' }),
-      ]);
+      const [productsRes, ordersRes, colsRes, blogsRes, armsoftRes, backupRes, discountsRes] =
+        await Promise.all([
+          fetch(`${API_URL}/api/admin/products`, { credentials: 'include' }),
+          fetch(`${API_URL}/api/admin/orders`, { credentials: 'include' }),
+          fetch(`${API_URL}/api/admin/collections`, { credentials: 'include' }),
+          fetch(`${API_URL}/api/admin/blogs`, { credentials: 'include' }),
+          fetch(`${API_URL}/api/admin/armsoft/status`, { credentials: 'include' }),
+          fetch(`${API_URL}/api/admin/backups`, { credentials: 'include' }),
+          fetch(`${API_URL}/api/admin/discounts`, { credentials: 'include' }),
+        ]);
 
       const products = productsRes.ok ? await productsRes.json() : [];
       const orders = ordersRes.ok ? await ordersRes.json() : [];
       const collections = colsRes.ok ? await colsRes.json() : [];
       const blogs = blogsRes.ok ? await blogsRes.json() : [];
+      const discountsData = discountsRes.ok ? await discountsRes.json() : null;
 
       if (armsoftRes.ok) {
         const asData = await armsoftRes.json();
@@ -141,6 +172,10 @@ export default function AdminDashboard() {
           shopOffline: Boolean(asData?.shopOffline),
           lastSyncedAt: asData?.lastSuccessfulRun?.createdAt || null,
           nextScheduledSyncAt: asData?.nextScheduledSyncAt || null,
+          priceChangeWarnings: Array.isArray(asData?.priceChangeWarnings)
+            ? asData.priceChangeWarnings
+            : [],
+          priceChangeWarningsRunId: asData?.priceChangeWarningsRunId || null,
         });
         setNowMs(Date.now());
       }
@@ -155,9 +190,13 @@ export default function AdminDashboard() {
       }
 
       const safeProducts = Array.isArray(products) ? products : [];
+      setCatalogCache(safeProducts);
       const safeOrders = Array.isArray(orders) ? orders : [];
       const safeCollections = Array.isArray(collections) ? collections : [];
       const safeBlogs = Array.isArray(blogs) ? blogs : [];
+      const activeDiscounts = Array.isArray(discountsData?.rules)
+        ? discountsData.rules.filter((r: any) => r.status === 'ACTIVE').length
+        : 0;
 
       const lowStockProducts = safeProducts.filter(
         (p: any) => p.quantity > 0 && p.quantity <= 5,
@@ -181,6 +220,7 @@ export default function AdminDashboard() {
         totalOrders: safeOrders.length,
         totalCollections: safeCollections.length,
         totalBlogs: safeBlogs.length,
+        activeDiscounts,
       });
     } catch {
       // Silently ignore metrics refresh errors; tab views report their own errors
@@ -391,6 +431,86 @@ export default function AdminDashboard() {
         </button>
       </div>
 
+      {/* ArmSoft Price-Change Warning Banner (when original price changed on discounted products) */}
+      {armsoftSummary &&
+        armsoftSummary.priceChangeWarnings.length > 0 &&
+        armsoftSummary.priceChangeWarningsRunId !== dismissedWarningRunId && (
+          <div className={styles.armsoftPriceWarningBanner} role="alert">
+            <div className={styles.armsoftPriceWarningHeader}>
+              <div className={styles.armsoftPriceWarningTitleWrap}>
+                <AlertTriangle size={18} />
+                <div>
+                  <strong>{t('armsoftPriceWarningTitle')}</strong>
+                  <p>{t('armsoftPriceWarningSubtitle')}</p>
+                </div>
+              </div>
+              <button
+                type="button"
+                className={styles.secondaryBtn}
+                onClick={() => {
+                  const rid = armsoftSummary.priceChangeWarningsRunId;
+                  setDismissedWarningRunId(rid);
+                  if (rid) {
+                    try {
+                      window.localStorage.setItem(DISMISSED_WARNING_RUN_KEY, rid);
+                    } catch {
+                      // Ignore storage restrictions
+                    }
+                  }
+                }}
+              >
+                <X size={14} /> {t('armsoftPriceWarningDismiss')}
+              </button>
+            </div>
+
+            <div className={styles.armsoftPriceWarningList}>
+              {armsoftSummary.priceChangeWarnings.map((w) => (
+                <div key={w.productId} className={styles.armsoftPriceWarningRow}>
+                  <div className={styles.armsoftPriceWarningInfo}>
+                    <strong>
+                      #{w.productId} · {w.name}
+                    </strong>
+                    <span>
+                      {w.previousPrice.toLocaleString()} → {w.nextPrice.toLocaleString()} AMD
+                      {w.manualDiscountPrice !== null && (
+                        <>
+                          {' '}
+                          · {t('armsoftPriceWarningManualKept')}:{' '}
+                          <b>{w.manualDiscountPrice.toLocaleString()} AMD</b>
+                        </>
+                      )}
+                      {w.activeRuleNames.length > 0 && (
+                        <>
+                          {' '}
+                          · {t('armsoftPriceWarningRulesKept')}: {w.activeRuleNames.join(', ')}
+                        </>
+                      )}
+                    </span>
+                    {w.exceedsNewPrice && (
+                      <span className={styles.armsoftPriceWarningExceedsText}>
+                        {t('armsoftPriceWarningExceeds')}
+                      </span>
+                    )}
+                  </div>
+                  <button
+                    type="button"
+                    className={styles.secondaryBtn}
+                    onClick={() => {
+                      const found = catalogCache.find((p) => p.id === w.productId);
+                      setActiveTab('products');
+                      if (found) {
+                        handleEditProduct(found);
+                      }
+                    }}
+                  >
+                    {t('armsoftPriceWarningEditProduct')}
+                  </button>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
       {/* Segmented Glass Pill Tabs */}
       <div className={styles.tabsBar}>
         <button
@@ -416,6 +536,18 @@ export default function AdminDashboard() {
             </span>
           ) : (
             <span className={styles.tabBadge}>{metrics.totalOrders}</span>
+          )}
+        </button>
+
+        <button
+          type="button"
+          className={`${styles.tab} ${activeTab === 'discounts' ? styles.activeTab : ''}`}
+          onClick={() => setActiveTab('discounts')}
+        >
+          <Percent size={16} />
+          {t('tabDiscounts')}
+          {metrics.activeDiscounts > 0 && (
+            <span className={styles.tabBadge}>{metrics.activeDiscounts}</span>
           )}
         </button>
 
@@ -564,6 +696,24 @@ export default function AdminDashboard() {
               transition={{ duration: 0.22 }}
             >
               <AdminOrdersTable onDataChange={fetchMetrics} onNotify={notify} />
+            </motion.div>
+          )}
+
+          {activeTab === 'discounts' && (
+            <motion.div
+              key="discounts"
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -12 }}
+              transition={{ duration: 0.22 }}
+            >
+              <AdminDiscountManager
+                onNotify={notify}
+                onDataChange={() => {
+                  fetchMetrics();
+                  setRefreshKey((prev) => prev + 1);
+                }}
+              />
             </motion.div>
           )}
 

@@ -2399,3 +2399,810 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* ArmSoft Price-Change Discount Warning Banner */
+.armsoftPriceWarningBanner {
+  margin-bottom: 1.25rem;
+  padding: 1rem 1.2rem;
+  border-radius: 20px;
+  background: linear-gradient(145deg, rgba(255, 248, 232, 0.94) 0%, rgba(255, 241, 214, 0.9) 100%);
+  border: 1px solid rgba(217, 138, 32, 0.45);
+  box-shadow: 0 12px 28px -10px rgba(140, 88, 12, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  color: #5c3a0b;
+}
+
+.armsoftPriceWarningHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.85rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.75rem;
+}
+
+.armsoftPriceWarningTitleWrap {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  flex: 1;
+  min-width: 220px;
+}
+
+.armsoftPriceWarningTitleWrap svg {
+  color: #c2740c;
+  flex-shrink: 0;
+  margin-top: 0.15rem;
+}
+
+.armsoftPriceWarningTitleWrap strong {
+  display: block;
+  font-size: 0.94rem;
+  color: #4a2d05;
+}
+
+.armsoftPriceWarningTitleWrap p {
+  font-size: 0.82rem;
+  line-height: 1.45;
+  color: #6e4a15;
+  margin-top: 0.18rem;
+}
+
+.armsoftPriceWarningList {
+  display: flex;
+  flex-direction: column;
+  gap: 0.48rem;
+}
+
+.armsoftPriceWarningRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  padding: 0.6rem 0.8rem;
+  border-radius: 13px;
+  background: rgba(255, 255, 255, 0.76);
+  border: 1px solid rgba(217, 138, 32, 0.25);
+}
+
+.armsoftPriceWarningInfo {
+  display: flex;
+  flex-direction: column;
+  gap: 0.14rem;
+  font-size: 0.82rem;
+}
+
+.armsoftPriceWarningInfo strong {
+  color: var(--foreground);
+}
+
+.armsoftPriceWarningExceedsText {
+  color: #b42b2b;
+  font-weight: 700;
+  font-size: 0.78rem;
+}
+
+/* Discount Source Badges inside AdminProductList */
+.discountSourceRulePill,
+.discountSourceManualPill,
+.discountWarnPill {
+  display: inline-block;
+  margin-top: 0.22rem;
+  padding: 0.12rem 0.5rem;
+  border-radius: 9999px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  max-width: 170px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.discountSourceRulePill {
+  background: rgba(var(--salmon-rgb), 0.14);
+  color: var(--salmon-ink);
+  border: 1px solid rgba(var(--salmon-rgb), 0.3);
+}
+
+.discountSourceManualPill {
+  background: rgba(110, 88, 80, 0.1);
+  color: #5c4944;
+  border: 1px solid rgba(110, 88, 80, 0.22);
+}
+
+.discountWarnPill {
+  background: rgba(217, 138, 32, 0.18);
+  color: #8c5206;
+  border: 1px solid rgba(217, 138, 32, 0.4);
+}
+
+/* Discounts Campaign Manager */
+.sectionSubText {
+  font-size: 0.84rem;
+  color: #7c645c;
+  margin-top: 0.25rem;
+  max-width: 720px;
+  line-height: 1.45;
+}
+
+.discountFormHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.discountPickerBox {
+  margin-top: 0.85rem;
+  padding: 0.9rem 1rem;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid rgba(var(--salmon-rgb), 0.22);
+}
+
+.discountChipGrid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  max-height: 210px;
+  overflow-y: auto;
+}
+
+.discountSelectChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.32rem;
+  padding: 0.42rem 0.82rem;
+  border-radius: 9999px;
+  border: 1px solid rgba(var(--salmon-rgb), 0.28);
+  background: rgba(255, 255, 255, 0.86);
+  color: var(--foreground);
+  font-family: inherit;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+
+.discountSelectChip:hover {
+  border-color: var(--salmon);
+  color: var(--salmon-ink);
+}
+
+.discountSelectChipActive {
+  background: linear-gradient(135deg, var(--salmon) 0%, var(--salmon-deep) 100%);
+  color: #ffffff !important;
+  border-color: transparent;
+  box-shadow: 0 6px 14px rgba(var(--salmon-rgb), 0.28);
+}
+
+.discountProductGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 0.48rem;
+  max-height: 240px;
+  overflow-y: auto;
+}
+
+.discountProductChip {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.15rem;
+  padding: 0.55rem 0.75rem;
+  border-radius: 13px;
+  border: 1px solid rgba(var(--salmon-rgb), 0.24);
+  background: rgba(255, 255, 255, 0.85);
+  text-align: left;
+  cursor: pointer;
+  font-family: inherit;
+  transition: all 0.18s ease;
+}
+
+.discountProductChipActive {
+  background: rgba(var(--salmon-rgb), 0.14);
+  border-color: var(--salmon);
+}
+
+.discountProductChipTitle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--foreground);
+}
+
+.discountProductChipMeta {
+  font-size: 0.73rem;
+  color: #7c645c;
+}
+
+.discountPreviewCard {
+  margin-top: 1rem;
+  padding: 0.95rem 1.05rem;
+  border-radius: 16px;
+  background: linear-gradient(
+    145deg,
+    rgba(var(--salmon-rgb), 0.08) 0%,
+    rgba(255, 255, 255, 0.84) 100%
+  );
+  border: 1px solid rgba(var(--salmon-rgb), 0.28);
+}
+
+.discountPreviewHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.6rem;
+  font-size: 0.84rem;
+  color: var(--salmon-ink);
+}
+
+.discountPreviewHeader span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-weight: 700;
+}
+
+.discountPreviewList {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.discountPreviewRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  font-size: 0.82rem;
+  padding: 0.42rem 0.65rem;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.76);
+}
+
+.discountPreviewName {
+  font-weight: 600;
+  color: var(--foreground);
+}
+
+.discountPreviewPrices {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.discountPreviewPrices s {
+  color: #9e8a83;
+}
+
+.discountPreviewPrices strong {
+  color: var(--salmon-ink);
+}
+
+.discountPctPill {
+  padding: 0.1rem 0.45rem;
+  border-radius: 9999px;
+  background: var(--salmon);
+  color: #ffffff;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.discountPreviewEmpty {
+  font-size: 0.82rem;
+  color: #7c645c;
+}
+
+.discountEmptyState {
+  padding: 2.5rem 1.25rem;
+  text-align: center;
+  color: #7c645c;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.discountEmptyState svg {
+  color: var(--salmon);
+  opacity: 0.75;
+}
+
+.discountRuleGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+  gap: 1rem;
+}
+
+.discountRuleCard {
+  display: flex;
+  flex-direction: column;
+  gap: 0.68rem;
+  padding: 1.1rem 1.2rem;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.82);
+  border: 1px solid rgba(var(--salmon-rgb), 0.26);
+  box-shadow: 0 10px 26px -10px rgba(34, 24, 21, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.94);
+}
+
+.discountRuleTop {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.6rem;
+}
+
+.discountRuleTitleRow {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  flex-wrap: wrap;
+}
+
+.discountRuleTitleRow h3 {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--foreground);
+}
+
+.discountValueBadge {
+  padding: 0.2rem 0.6rem;
+  border-radius: 9999px;
+  background: linear-gradient(135deg, var(--salmon) 0%, var(--salmon-deep) 100%);
+  color: #ffffff;
+  font-size: 0.78rem;
+  font-weight: 800;
+}
+
+.discountRuleMeta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem 0.85rem;
+  font-size: 0.8rem;
+  color: #6b544d;
+}
+
+.discountRuleMeta span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.discountRuleSchedule {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.76rem;
+  color: #7c645c;
+}
+
+.discountRuleActions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  margin-top: auto;
+  padding-top: 0.45rem;
+  border-top: 1px solid rgba(var(--salmon-rgb), 0.14);
+}
+
+@media (max-width: 640px) {
+  .discountRuleGrid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Discount Campaigns Manager & Product Discount Source Badges */
+.sectionSubText {
+  margin-top: 0.25rem;
+  font-size: 0.86rem;
+  color: #7c645c;
+  max-width: 680px;
+  line-height: 1.45;
+}
+
+.discountFormHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.discountPickerBox {
+  margin-top: 0.85rem;
+  padding: 0.9rem 1rem;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid rgba(var(--salmon-rgb), 0.22);
+}
+
+.discountChipGrid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  max-height: 210px;
+  overflow-y: auto;
+}
+
+.discountSelectChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.4rem 0.78rem;
+  border-radius: 9999px;
+  border: 1px solid rgba(var(--salmon-rgb), 0.28);
+  background: rgba(255, 255, 255, 0.84);
+  color: #4f3d38;
+  font-family: inherit;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+
+.discountSelectChip:hover {
+  border-color: var(--salmon);
+  color: var(--salmon-ink);
+}
+
+.discountSelectChipActive {
+  background: linear-gradient(135deg, var(--salmon) 0%, var(--salmon-deep) 100%);
+  color: #ffffff;
+  border-color: transparent;
+  box-shadow: 0 4px 12px rgba(var(--salmon-rgb), 0.28);
+}
+
+.discountSelectChipActive:hover {
+  color: #ffffff;
+}
+
+.discountProductGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 0.5rem;
+  max-height: 230px;
+  overflow-y: auto;
+}
+
+.discountProductChip {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.18rem;
+  padding: 0.55rem 0.75rem;
+  border-radius: 12px;
+  border: 1px solid rgba(var(--salmon-rgb), 0.24);
+  background: rgba(255, 255, 255, 0.82);
+  color: var(--foreground);
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+
+.discountProductChipActive {
+  background: rgba(var(--salmon-rgb), 0.14);
+  border-color: var(--salmon);
+}
+
+.discountProductChipTitle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.discountProductChipMeta {
+  font-size: 0.74rem;
+  color: #7c645c;
+}
+
+.discountPreviewCard {
+  margin-top: 1rem;
+  padding: 0.95rem 1.05rem;
+  border-radius: 16px;
+  background: linear-gradient(
+    135deg,
+    rgba(var(--salmon-rgb), 0.08) 0%,
+    rgba(255, 255, 255, 0.86) 100%
+  );
+  border: 1px solid rgba(var(--salmon-rgb), 0.28);
+}
+
+.discountPreviewHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 0.6rem;
+  font-size: 0.84rem;
+  color: var(--salmon-ink);
+}
+
+.discountPreviewHeader span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.38rem;
+  font-weight: 700;
+}
+
+.discountPreviewList {
+  display: flex;
+  flex-direction: column;
+  gap: 0.42rem;
+}
+
+.discountPreviewRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  font-size: 0.83rem;
+  padding: 0.35rem 0.55rem;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.7);
+}
+
+.discountPreviewName {
+  color: var(--foreground);
+  font-weight: 500;
+}
+
+.discountPreviewPrices {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.discountPreviewPrices s {
+  color: #8f7b74;
+  font-size: 0.78rem;
+}
+
+.discountPreviewPrices strong {
+  color: var(--salmon-deep);
+}
+
+.discountPctPill {
+  background: linear-gradient(135deg, var(--salmon) 0%, var(--salmon-deep) 100%);
+  color: #ffffff;
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 0.1rem 0.45rem;
+  border-radius: 9999px;
+}
+
+.discountPreviewEmpty {
+  font-size: 0.82rem;
+  color: #7c645c;
+}
+
+.discountEmptyState {
+  padding: 2.6rem 1.5rem;
+  text-align: center;
+  color: #7c645c;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.discountRuleGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+  gap: 1rem;
+}
+
+.discountRuleCard {
+  background: rgba(255, 255, 255, 0.8);
+  border: 1px solid rgba(var(--salmon-rgb), 0.26);
+  border-radius: 20px;
+  padding: 1.15rem 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.72rem;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.94);
+}
+
+.discountRuleTop {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.6rem;
+}
+
+.discountRuleTitleRow {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  flex-wrap: wrap;
+}
+
+.discountRuleTitleRow h3 {
+  font-size: 1.02rem;
+  font-weight: 700;
+  color: var(--foreground);
+}
+
+.discountValueBadge {
+  background: linear-gradient(135deg, var(--salmon) 0%, var(--salmon-deep) 100%);
+  color: #ffffff;
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 0.2rem 0.62rem;
+  border-radius: 9999px;
+  white-space: nowrap;
+}
+
+.discountRuleMeta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem 0.85rem;
+  font-size: 0.82rem;
+  color: #6b544d;
+}
+
+.discountRuleMeta span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.discountRuleSchedule {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.76rem;
+  color: #7c645c;
+  background: rgba(var(--salmon-rgb), 0.08);
+  padding: 0.3rem 0.65rem;
+  border-radius: 9999px;
+  width: fit-content;
+}
+
+.discountRuleActions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-top: auto;
+  padding-top: 0.5rem;
+  border-top: 1px solid rgba(var(--salmon-rgb), 0.14);
+}
+
+/* Product Table Discount Source Pills */
+.discountSourceRuleBadge,
+.discountSourceManualBadge,
+.discountWarningPill {
+  display: block;
+  width: fit-content;
+  margin-top: 0.22rem;
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 0.12rem 0.48rem;
+  border-radius: 9999px;
+}
+
+.discountSourceRuleBadge {
+  background: rgba(var(--salmon-rgb), 0.14);
+  color: var(--salmon-ink);
+  border: 1px solid rgba(var(--salmon-rgb), 0.28);
+}
+
+.discountSourceManualBadge {
+  background: rgba(126, 135, 145, 0.12);
+  color: #555f6b;
+  border: 1px solid rgba(126, 135, 145, 0.24);
+}
+
+.discountWarningPill {
+  background: rgba(230, 140, 30, 0.16);
+  color: #9b5208;
+  border: 1px solid rgba(230, 140, 30, 0.38);
+}
+
+/* ArmSoft Original-Price Change Warning Banner */
+.armsoftWarningBanner {
+  margin-bottom: 1.35rem;
+  padding: 1.05rem 1.2rem;
+  border-radius: 20px;
+  background: linear-gradient(
+    135deg,
+    rgba(245, 166, 35, 0.14) 0%,
+    rgba(255, 250, 240, 0.92) 100%
+  );
+  border: 1px solid rgba(224, 136, 26, 0.42);
+  box-shadow: 0 10px 26px -8px rgba(176, 102, 14, 0.16);
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.armsoftWarningHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.armsoftWarningTitleRow {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  color: #8a4a06;
+}
+
+.armsoftWarningTitleRow svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+  color: #c96f0c;
+}
+
+.armsoftWarningTitleRow p {
+  font-size: 0.82rem;
+  color: #7c5424;
+  margin-top: 0.18rem;
+  line-height: 1.42;
+}
+
+.armsoftWarningList {
+  display: flex;
+  flex-direction: column;
+  gap: 0.48rem;
+}
+
+.armsoftWarningItem {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  padding: 0.55rem 0.75rem;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.82);
+  border: 1px solid rgba(224, 136, 26, 0.24);
+}
+
+.armsoftWarningItemInfo {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.45rem 0.75rem;
+  font-size: 0.83rem;
+  color: var(--foreground);
+}
+
+.armsoftWarningMetaTag {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #8a4a06;
+  background: rgba(245, 166, 35, 0.16);
+  padding: 0.14rem 0.55rem;
+  border-radius: 9999px;
+}
+
+.armsoftWarningDangerTag {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #b42318;
+  background: rgba(217, 45, 32, 0.14);
+  padding: 0.14rem 0.55rem;
+  border-radius: 9999px;
+}
+
+@media (max-width: 640px) {
+  .discountRuleGrid {
+    grid-template-columns: 1fr;
+  }
+}

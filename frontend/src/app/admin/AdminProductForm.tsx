@@ -51,9 +51,17 @@ export default function AdminProductForm({
   const [description, setDescription] = useState<I18nString>(
     initialData?.description || { en: '', ru: '', arm: '' },
   );
+  const resolveInitialManualDiscount = (item: any): string => {
+    if (!item) return '';
+    if (item.manualDiscountPrice !== undefined) {
+      return item.manualDiscountPrice != null ? String(item.manualDiscountPrice) : '';
+    }
+    return item.discountPrice != null ? String(item.discountPrice) : '';
+  };
+
   const [price, setPrice] = useState(initialData?.price?.toString() || '');
   const [discountPrice, setDiscountPrice] = useState(
-    initialData?.discountPrice != null ? String(initialData.discountPrice) : '',
+    resolveInitialManualDiscount(initialData),
   );
   const [quantity, setQuantity] = useState(initialData?.quantity?.toString() || '0');
   const [isAvailable, setIsAvailable] = useState(initialData?.isAvailable ?? true);
@@ -107,9 +115,7 @@ export default function AdminProductForm({
         arm: initialData.description?.arm || '',
       });
       setPrice(initialData.price != null ? String(initialData.price) : '');
-      setDiscountPrice(
-        initialData.discountPrice != null ? String(initialData.discountPrice) : '',
-      );
+      setDiscountPrice(resolveInitialManualDiscount(initialData));
       setQuantity(initialData.quantity != null ? String(initialData.quantity) : '0');
       setIsAvailable(initialData.isAvailable ?? true);
       setIsNew(initialData.isNew ?? false);

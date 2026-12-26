@@ -6,11 +6,13 @@ import { ArmsoftModule } from './armsoft/armsoft.module';
 import { BackupModule } from './backup/backup.module';
 import { CategoryModule } from './category/category.module';
 import { AnalyticsModule } from './analytics/analytics.module';
+import { DiscountModule } from './discount/discount.module';
 import { PrismaService } from './prisma.service';
 
 @Module({
   imports: [
     CategoryModule,
+    DiscountModule,
     AnalyticsModule,
     ProductModule,
     AdminModule,

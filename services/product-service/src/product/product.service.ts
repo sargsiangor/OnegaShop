@@ -1,6 +1,7 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma.service';
 import { ProductRedisService } from './product-redis.service';
+import { DiscountService } from '../discount/discount.service';
 
 const RESTOCK_DEDUP_TTL_SECONDS = 24 * 60 * 60; // 24 hours per user per product
 
@@ -9,6 +10,7 @@ export class ProductService {
   constructor(
     private prisma: PrismaService,
     private productRedis: ProductRedisService,
+    private discountService: DiscountService,
   ) {}
 
   private mapProductLikes<T extends { _count?: { likedBy?: number } }>(product: T) {
@@ -24,7 +26,9 @@ export class ProductService {
       where: { isAvailable: true },
       include: { _count: { select: { likedBy: true } } },
     });
-    return products.map((p) => this.mapProductLikes(p));
+    return this.discountService.applyDiscountsToProducts(
+      products.map((p) => this.mapProductLikes(p)),
+    );
   }
 
   async getProductsByCategory(categoryName: string) {
@@ -35,7 +39,9 @@ export class ProductService {
       },
       include: { _count: { select: { likedBy: true } } },
     });
-    return products.map((p) => this.mapProductLikes(p));
+    return this.discountService.applyDiscountsToProducts(
+      products.map((p) => this.mapProductLikes(p)),
+    );
   }
 
   async getProductById(id: number) {
@@ -43,7 +49,9 @@ export class ProductService {
       where: { id, isAvailable: true },
       include: { _count: { select: { likedBy: true } } },
     });
-    return product ? this.mapProductLikes(product) : null;
+    return product
+      ? this.discountService.applyDiscountsToProduct(this.mapProductLikes(product))
+      : null;
   }
 
   async getBlogs() {
@@ -61,10 +69,14 @@ export class ProductService {
         },
       },
     });
-    return collections.map((col) => ({
-      ...col,
-      products: col.products.map((p) => this.mapProductLikes(p)),
-    }));
+    return Promise.all(
+      collections.map(async (col) => ({
+        ...col,
+        products: await this.discountService.applyDiscountsToProducts(
+          col.products.map((p) => this.mapProductLikes(p)),
+        ),
+      })),
+    );
   }
 
   async toggleLike(productId: number, userId: string) {

@@ -200,3 +200,22 @@ model SearchQueryLog {
 
   @@index([count])
 }
+
+model DiscountRule {
+  id           String    @id @default(uuid())
+  name         String
+  scopeType    String    // "ALL" | "CATEGORY" | "BRAND" | "PRODUCTS"
+  categories   String[]  @default([])
+  brands       String[]  @default([])
+  productIds   Int[]     @default([])
+  discountType String    // "PERCENT" | "FIXED"
+  value        Int       // 1..95 for PERCENT, >0 AMD for FIXED
+  roundingStep Int       @default(0) // 0 = exact, 100 = nearest 100 AMD, 500 = nearest 500 AMD
+  isActive     Boolean   @default(true)
+  startsAt     DateTime?
+  endsAt       DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  @@index([isActive])
+}

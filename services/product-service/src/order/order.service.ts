@@ -1,6 +1,7 @@
 import { Injectable, BadRequestException } from '@nestjs/common';
 import { PrismaService } from '../prisma.service';
 import { CreateOrderDto } from './dto/order.dto';
+import { resolveEffectiveProductPricing } from '../discount/discount.utils';
 
 @Injectable()
 export class OrderService {
@@ -33,10 +34,16 @@ export class OrderService {
     const productIds = Array.from(quantityByProductId.keys());
 
     return this.prisma.$transaction(async (tx) => {
-      const products = await tx.product.findMany({
-        where: { id: { in: productIds } },
-      });
+      const [products, activeDiscountRules] = await Promise.all([
+        tx.product.findMany({
+          where: { id: { in: productIds } },
+        }),
+        tx.discountRule?.findMany
+          ? tx.discountRule.findMany({ where: { isActive: true } })
+          : Promise.resolve([]),
+      ]);
 
+      const now = new Date();
       const productMap = new Map(products.map((p) => [p.id, p]));
 
       let serverTotal = 0;
@@ -69,14 +76,12 @@ export class OrderService {
           throw new BadRequestException(`Insufficient stock for product ${productId}`);
         }
 
-        const rawDiscount =
-          product.discountPrice !== null && product.discountPrice !== undefined
-            ? Number(product.discountPrice)
-            : NaN;
-        const activePrice =
-          Number.isFinite(rawDiscount) && rawDiscount > 0 && rawDiscount < product.price
-            ? rawDiscount
-            : product.price;
+        const resolvedPricing = resolveEffectiveProductPricing(
+          product,
+          activeDiscountRules,
+          now,
+        );
+        const activePrice = resolvedPricing.effectivePrice;
 
         serverTotal += activePrice * quantity;
         orderItemsPrepared.push({

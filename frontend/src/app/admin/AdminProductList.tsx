@@ -50,6 +50,7 @@ export default function AdminProductList({
   const [categoryFilter, setCategoryFilter] = useState('all');
   const [stockFilter, setStockFilter] = useState<'all' | 'in' | 'low' | 'out'>('all');
   const [statusFilter, setStatusFilter] = useState<'all' | 'active' | 'inactive'>('all');
+  const [discountFilter, setDiscountFilter] = useState<'all' | 'on_sale'>('all');
 
   const [busyIds, setBusyIds] = useState<Record<number, boolean>>({});
   const [failedImgs, setFailedImgs] = useState<Record<number, boolean>>({});
@@ -225,9 +226,16 @@ export default function AdminProductList({
       if (statusFilter === 'active' && !p.isAvailable) return false;
       if (statusFilter === 'inactive' && p.isAvailable) return false;
 
+      if (discountFilter === 'on_sale') {
+        const hasSale =
+          (typeof p.discountPrice === 'number' && p.discountPrice > 0 && p.discountPrice < p.price) ||
+          Boolean(p.hasInvalidManualDiscount);
+        if (!hasSale) return false;
+      }
+
       return true;
     });
-  }, [products, searchTerm, categoryFilter, stockFilter, statusFilter]);
+  }, [products, searchTerm, categoryFilter, stockFilter, statusFilter, discountFilter]);
 
   if (isLoading) {
     return (
@@ -283,6 +291,15 @@ export default function AdminProductList({
           <option value="all">{t('allStatus')}</option>
           <option value="active">{t('activeOnly')}</option>
           <option value="inactive">{t('inactiveOnly')}</option>
+        </select>
+
+        <select
+          className={styles.filterSelect}
+          value={discountFilter}
+          onChange={(e) => setDiscountFilter(e.target.value as any)}
+        >
+          <option value="all">{t('allPricing')}</option>
+          <option value="on_sale">{t('onSaleOnly')}</option>
         </select>
       </div>
 
@@ -363,11 +380,29 @@ export default function AdminProductList({
                         <span className={styles.priceStrike}>
                           {product.price.toLocaleString()} AMD
                         </span>
+                        <span
+                          className={
+                            product.discountSource === 'RULE'
+                              ? styles.discountSourceRulePill
+                              : styles.discountSourceManualPill
+                          }
+                        >
+                          {product.discountSource === 'RULE' && product.appliedDiscountRule?.name
+                            ? `${t('ruleDiscountTag')}: ${product.appliedDiscountRule.name}`
+                            : t('manualDiscountTag')}
+                        </span>
                       </>
                     ) : (
-                      <span className={styles.priceMain}>
-                        {product.price.toLocaleString()} AMD
-                      </span>
+                      <>
+                        <span className={styles.priceMain}>
+                          {product.price.toLocaleString()} AMD
+                        </span>
+                        {product.hasInvalidManualDiscount && (
+                          <span className={styles.discountWarnPill}>
+                            {t('invalidManualDiscountTag')}
+                          </span>
+                        )}
+                      </>
                     )}
                   </td>
                   <td>

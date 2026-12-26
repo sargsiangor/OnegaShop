@@ -530,6 +530,52 @@ export default function AdminArmsoftModal({
                       </div>
                     )}
 
+                    {Array.isArray((syncResult as any).priceChangeWarnings) &&
+                      (syncResult as any).priceChangeWarnings.length > 0 && (
+                        <div
+                          className={styles.armsoftWarningBanner}
+                          style={{ marginTop: '0.85rem', marginBottom: '0.5rem' }}
+                        >
+                          <div className={styles.armsoftWarningTitleRow}>
+                            <AlertCircle size={17} />
+                            <div>
+                              <strong>{t('armsoftPriceWarningTitle')}</strong>
+                              <p>{t('armsoftPriceWarningSubtitle')}</p>
+                            </div>
+                          </div>
+                          <div className={styles.armsoftWarningList}>
+                            {(syncResult as any).priceChangeWarnings.map((w: any) => (
+                              <div key={w.productId} className={styles.armsoftWarningItem}>
+                                <div className={styles.armsoftWarningItemInfo}>
+                                  <strong>
+                                    #{w.productId} {w.name}
+                                  </strong>
+                                  <span>
+                                    {Number(w.previousPrice).toLocaleString()} →{' '}
+                                    <strong>{Number(w.nextPrice).toLocaleString()} AMD</strong>
+                                  </span>
+                                  {w.manualDiscountPrice !== null && (
+                                    <span
+                                      className={
+                                        w.exceedsNewPrice
+                                          ? styles.armsoftWarningDangerTag
+                                          : styles.armsoftWarningMetaTag
+                                      }
+                                    >
+                                      {t('armsoftPriceWarningManualKept')}:{' '}
+                                      {Number(w.manualDiscountPrice).toLocaleString()} AMD
+                                      {w.exceedsNewPrice
+                                        ? ` — ${t('armsoftPriceWarningExceeds')}`
+                                        : ''}
+                                    </span>
+                                  )}
+                                </div>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+
                     {syncResult.changes.length === 0 ? (
                       <div className={styles.importHelperText} style={{ marginTop: '0.75rem' }}>
                         {t('armsoftNoChanges')} ({syncResult.durationMs}ms)

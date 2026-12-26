@@ -14,6 +14,11 @@ import {
   ArmsoftSqlClient,
   StockQueryPlan,
 } from './armsoft-sql.client';
+import {
+  DiscountRuleLike,
+  doesRuleMatchProduct,
+  isRuleCurrentlyActive,
+} from '../discount/discount.utils';
 
 const SYNC_LOCK_KEY = 'armsoft:sync:lock';
 const SYNC_LOCK_TTL_SECONDS = 120;
@@ -28,6 +33,21 @@ export interface LocalProductForSync {
   quantity: number;
   armsoftId: number | null;
   armsoftStock: number | null;
+  category?: string | null;
+  subcategory1?: string | null;
+  subcategory2?: string | null;
+  brand?: string | null;
+}
+
+export interface PriceChangeDiscountWarning {
+  productId: number;
+  name: string;
+  previousPrice: number;
+  nextPrice: number;
+  manualDiscountPrice: number | null;
+  exceedsNewPrice: boolean;
+  activeRuleNames: string[];
+  message: string;
 }
 
 export interface ProductSyncChange {
@@ -40,7 +60,7 @@ export interface ProductSyncChange {
   nextQuantity: number;
   previousPrice: number;
   nextPrice: number;
-  clearedInvalidDiscount: boolean;
+  discountPreservedWarning?: PriceChangeDiscountWarning;
 }
 
 export interface ComputedSyncUpdate {
@@ -49,8 +69,8 @@ export interface ComputedSyncUpdate {
   armsoftStock: number | null;
   nextQuantity: number;
   nextPrice: number;
-  clearDiscount: boolean;
   changed: boolean;
+  priceChangeWarning?: PriceChangeDiscountWarning;
   changeSummary?: ProductSyncChange;
 }
 
@@ -74,6 +94,7 @@ export interface ArmsoftSyncResult {
   stockPlan?: StockQueryPlan;
   resolvedPriceType?: string | null;
   changes: ProductSyncChange[];
+  priceChangeWarnings: PriceChangeDiscountWarning[];
   missingCodes: number[];
   errorMessage?: string;
 }
@@ -136,14 +157,22 @@ function extractDisplayName(nameField: any, fallbackId: number): string {
 }
 
 /**
- * Pure diff calculator so stock reservation, price updates, and discount invariants
- * can be thoroughly unit-tested without touching external databases.
+ * Pure diff calculator so stock reservation, price updates, and discount preservation
+ * warnings can be thoroughly unit-tested without touching external databases.
+ *
+ * Business policy:
+ * - ArmSoft holds only the real/original retail price (never website discounts).
+ * - When ArmSoft changes a product's original price, NEVER modify or clear `discountPrice`.
+ * - Instead, emit a clear warning explaining that the original price changed while the
+ *   website discount remained untouched for the admin to review manually.
  */
 export function computeProductSyncDiff(
   product: LocalProductForSync,
   snapshot: ArmsoftProductSnapshot,
   pendingReservedQty: number,
   syncPrices: boolean,
+  activeDiscountRules: DiscountRuleLike[] = [],
+  now: Date = new Date(),
 ): ComputedSyncUpdate {
   const safeReserved = Math.max(0, Math.floor(pendingReservedQty || 0));
 
@@ -165,22 +194,53 @@ export function computeProductSyncDiff(
     nextPrice = Math.round(snapshot.price);
   }
 
-  const currentDiscount =
+  const rawDiscount =
     product.discountPrice !== null && product.discountPrice !== undefined
       ? Number(product.discountPrice)
       : null;
+  const manualDiscountPrice =
+    rawDiscount !== null && Number.isFinite(rawDiscount) && rawDiscount > 0 ? rawDiscount : null;
 
-  // Keep OnegaShop invariant: discountPrice must always remain strictly lower than regular price
-  const clearDiscount =
-    currentDiscount !== null &&
-    Number.isFinite(currentDiscount) &&
-    currentDiscount >= nextPrice;
+  const priceChanged = nextPrice !== product.price;
+  const displayName = extractDisplayName(product.name, product.id);
 
-  const businessDataChanged =
-    nextQuantity !== product.quantity ||
-    nextPrice !== product.price ||
-    clearDiscount;
+  let priceChangeWarning: PriceChangeDiscountWarning | undefined;
+  if (priceChanged) {
+    const matchingRuleNames = activeDiscountRules
+      .filter((r) => isRuleCurrentlyActive(r, now) && doesRuleMatchProduct(r, product))
+      .map((r) => r.name);
 
+    if (manualDiscountPrice !== null || matchingRuleNames.length > 0) {
+      const exceedsNewPrice = manualDiscountPrice !== null && manualDiscountPrice >= nextPrice;
+      const parts: string[] = [
+        `Original price changed in ArmSoft (${product.price.toLocaleString()} -> ${nextPrice.toLocaleString()} AMD),`,
+      ];
+      if (manualDiscountPrice !== null) {
+        parts.push(
+          `while the website discount price remained ${manualDiscountPrice.toLocaleString()} AMD${
+            exceedsNewPrice ? ' (now >= original price)' : ''
+          }.`,
+        );
+      }
+      if (matchingRuleNames.length > 0) {
+        parts.push(`Active discount campaign(s) [${matchingRuleNames.join(', ')}] remain unchanged.`);
+      }
+      parts.push('Please review and update the discount manually if needed.');
+
+      priceChangeWarning = {
+        productId: product.id,
+        name: displayName,
+        previousPrice: product.price,
+        nextPrice,
+        manualDiscountPrice,
+        exceedsNewPrice,
+        activeRuleNames: matchingRuleNames,
+        message: parts.join(' '),
+      };
+    }
+  }
+
+  const businessDataChanged = nextQuantity !== product.quantity || priceChanged;
   const metadataChanged =
     product.armsoftId !== snapshot.mtId || product.armsoftStock !== nextArmsoftStock;
 
@@ -190,12 +250,12 @@ export function computeProductSyncDiff(
     armsoftStock: nextArmsoftStock,
     nextQuantity,
     nextPrice,
-    clearDiscount,
     changed: businessDataChanged || metadataChanged,
+    priceChangeWarning,
     changeSummary: businessDataChanged
       ? {
           productId: product.id,
-          name: extractDisplayName(product.name, product.id),
+          name: displayName,
           armsoftId: snapshot.mtId,
           previousQuantity: product.quantity,
           armsoftStock: nextArmsoftStock,
@@ -203,7 +263,7 @@ export function computeProductSyncDiff(
           nextQuantity,
           previousPrice: product.price,
           nextPrice,
-          clearedInvalidDiscount: clearDiscount,
+          ...(priceChangeWarning ? { discountPreservedWarning: priceChangeWarning } : {}),
         }
       : undefined,
   };
@@ -308,6 +368,18 @@ export class ArmsoftSyncService implements OnModuleInit, OnModuleDestroy {
 
     const lastRun = recentRuns[0] || null;
 
+    // Surface the latest unacknowledged price-change discount warnings from the most recent live sync
+    const latestWarningRun = recentRuns.find(
+      (r) =>
+        r.trigger !== 'dry_run' &&
+        !(r.details as any)?.warningsDismissed &&
+        Array.isArray((r.details as any)?.priceChangeWarnings) &&
+        (r.details as any).priceChangeWarnings.length > 0,
+    );
+    const priceChangeWarnings: PriceChangeDiscountWarning[] = latestWarningRun
+      ? ((latestWarningRun.details as any).priceChangeWarnings as PriceChangeDiscountWarning[])
+      : [];
+
     return {
       configured,
       autoSyncEnabled: cfg.enabled,
@@ -316,6 +388,11 @@ export class ArmsoftSyncService implements OnModuleInit, OnModuleDestroy {
       nextScheduledSyncAt: this.nextScheduledSyncAt
         ? this.nextScheduledSyncAt.toISOString()
         : null,
+      priceChangeWarnings,
+      priceChangeWarningsAt: latestWarningRun?.createdAt
+        ? new Date(latestWarningRun.createdAt).toISOString()
+        : null,
+      priceChangeWarningsRunId: latestWarningRun?.id || null,
       config: {
         host: cfg.host || null,
         port: cfg.port,
@@ -344,6 +421,33 @@ export class ArmsoftSyncService implements OnModuleInit, OnModuleDestroy {
       orderBy: { createdAt: 'desc' },
       take: safeLimit,
     });
+  }
+
+  async dismissPriceChangeWarnings() {
+    const recentRuns = await this.prisma.armsoftSyncRun.findMany({
+      orderBy: { createdAt: 'desc' },
+      take: 15,
+    });
+    const toUpdate = recentRuns.filter(
+      (r) =>
+        !(r.details as any)?.warningsDismissed &&
+        Array.isArray((r.details as any)?.priceChangeWarnings) &&
+        (r.details as any).priceChangeWarnings.length > 0,
+    );
+    await Promise.all(
+      toUpdate.map((r) =>
+        this.prisma.armsoftSyncRun.update({
+          where: { id: r.id },
+          data: {
+            details: {
+              ...((r.details as Record<string, any>) || {}),
+              warningsDismissed: true,
+            } as any,
+          },
+        }),
+      ),
+    );
+    return { dismissedCount: toUpdate.length };
   }
 
   async testConnection() {
@@ -404,6 +508,7 @@ export class ArmsoftSyncService implements OnModuleInit, OnModuleDestroy {
             missingCount: 0,
             durationMs: Date.now() - startedAt,
             changes: [],
+            priceChangeWarnings: [],
             missingCodes: [],
             errorMessage: 'Another ArmSoft sync is already running.',
           };
@@ -414,7 +519,7 @@ export class ArmsoftSyncService implements OnModuleInit, OnModuleDestroy {
 
     this.isSyncInProgress = true;
     try {
-      const [products, pendingOrderItems] = await Promise.all([
+      const [products, pendingOrderItems, activeDiscountRules] = await Promise.all([
         this.prisma.product.findMany({
           select: {
             id: true,
@@ -424,6 +529,10 @@ export class ArmsoftSyncService implements OnModuleInit, OnModuleDestroy {
             quantity: true,
             armsoftId: true,
             armsoftStock: true,
+            category: true,
+            subcategory1: true,
+            subcategory2: true,
+            brand: true,
           },
           orderBy: { id: 'asc' },
         }),
@@ -434,6 +543,9 @@ export class ArmsoftSyncService implements OnModuleInit, OnModuleDestroy {
           },
           _sum: { quantity: true },
         }),
+        this.prisma.discountRule?.findMany
+          ? this.prisma.discountRule.findMany({ where: { isActive: true } })
+          : Promise.resolve([]),
       ]);
 
       const pendingQtyMap = new Map<number, number>();
@@ -447,8 +559,10 @@ export class ArmsoftSyncService implements OnModuleInit, OnModuleDestroy {
 
       const updates: ComputedSyncUpdate[] = [];
       const changes: ProductSyncChange[] = [];
+      const priceChangeWarnings: PriceChangeDiscountWarning[] = [];
       const matchedIds: number[] = [];
       const missingCodes: number[] = [];
+      const now = new Date();
 
       for (const product of products) {
         const snapshot = snapshots.get(String(product.id));
@@ -459,7 +573,14 @@ export class ArmsoftSyncService implements OnModuleInit, OnModuleDestroy {
         matchedIds.push(product.id);
 
         const pendingQty = pendingQtyMap.get(product.id) ?? 0;
-        const computed = computeProductSyncDiff(product, snapshot, pendingQty, syncPrices);
+        const computed = computeProductSyncDiff(
+          product,
+          snapshot,
+          pendingQty,
+          syncPrices,
+          activeDiscountRules,
+          now,
+        );
 
         if (computed.changed) {
           updates.push(computed);
@@ -467,18 +588,21 @@ export class ArmsoftSyncService implements OnModuleInit, OnModuleDestroy {
         if (computed.changeSummary) {
           changes.push(computed.changeSummary);
         }
+        if (computed.priceChangeWarning) {
+          priceChangeWarnings.push(computed.priceChangeWarning);
+        }
       }
 
       const syncTimestamp = new Date();
       if (!dryRun && matchedIds.length > 0) {
         // Apply changed rows + stamp armsoftSyncedAt inside a single atomic transaction
+        // Note: discountPrice is intentionally NEVER touched by ArmSoft sync
         const txOps: any[] = updates.map((u) =>
           this.prisma.product.update({
             where: { id: u.productId },
             data: {
               quantity: u.nextQuantity,
               price: u.nextPrice,
-              ...(u.clearDiscount ? { discountPrice: null } : {}),
               armsoftId: u.armsoftId,
               armsoftStock: u.armsoftStock,
               armsoftSyncedAt: syncTimestamp,
@@ -521,13 +645,20 @@ export class ArmsoftSyncService implements OnModuleInit, OnModuleDestroy {
           stockStrategy: stockPlan.strategy,
           resolvedPriceType,
           changes: changes.slice(0, MAX_STORED_DIFF_DETAILS),
+          priceChangeWarnings: priceChangeWarnings.slice(0, MAX_STORED_DIFF_DETAILS),
           missingCodes: missingCodes.slice(0, MAX_STORED_DIFF_DETAILS),
         },
       });
 
       this.logger.log(
-        `ArmSoft ${trigger} sync ${status}: checked=${products.length}, matched=${matchedIds.length}, updated=${changes.length}, missing=${missingCodes.length} (${durationMs}ms)`,
+        `ArmSoft ${trigger} sync ${status}: checked=${products.length}, matched=${matchedIds.length}, updated=${changes.length}, missing=${missingCodes.length}, discountWarnings=${priceChangeWarnings.length} (${durationMs}ms)`,
       );
+
+      if (priceChangeWarnings.length > 0) {
+        this.logger.warn(
+          `ArmSoft price change warning: ${priceChangeWarnings.length} discounted product(s) had their original price updated while website discounts remained unchanged.`,
+        );
+      }
 
       return {
         runId: runRecord?.id ?? null,
@@ -542,6 +673,7 @@ export class ArmsoftSyncService implements OnModuleInit, OnModuleDestroy {
         stockPlan,
         resolvedPriceType,
         changes,
+        priceChangeWarnings,
         missingCodes,
         ...(stockPlan.strategy === 'unavailable' ? { errorMessage: stockPlan.note } : {}),
       };
@@ -578,6 +710,7 @@ export class ArmsoftSyncService implements OnModuleInit, OnModuleDestroy {
           missingCount: 0,
           durationMs,
           changes: [],
+          priceChangeWarnings: [],
           missingCodes: [],
           errorMessage: offlineMsg,
         };

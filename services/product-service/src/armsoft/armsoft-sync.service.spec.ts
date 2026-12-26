@@ -55,7 +55,7 @@ describe('ArmsoftSyncService & diff calculation', () => {
       expect(result.changeSummary?.nextQuantity).toBe(0);
     });
 
-    it('clears discountPrice when ArmSoft drops price to or below existing discountPrice', () => {
+    it('never clears discountPrice when ArmSoft drops price below it, and emits a clear warning', () => {
       const result = computeProductSyncDiff(
         baseProduct,
         { ...baseSnapshot, quantity: 3, price: 11500 },
@@ -63,11 +63,13 @@ describe('ArmsoftSyncService & diff calculation', () => {
         true,
       );
       expect(result.nextPrice).toBe(11500);
-      expect(result.clearDiscount).toBe(true);
-      expect(result.changeSummary?.clearedInvalidDiscount).toBe(true);
+      expect(result.priceChangeWarning).toBeDefined();
+      expect(result.priceChangeWarning?.manualDiscountPrice).toBe(12000);
+      expect(result.priceChangeWarning?.exceedsNewPrice).toBe(true);
+      expect(result.priceChangeWarning?.message).toContain('remained 12,000 AMD');
     });
 
-    it('preserves discountPrice when ArmSoft price remains strictly higher', () => {
+    it('preserves discountPrice and emits an informational warning when ArmSoft raises original price', () => {
       const result = computeProductSyncDiff(
         baseProduct,
         { ...baseSnapshot, quantity: 3, price: 15000 },
@@ -75,7 +77,9 @@ describe('ArmsoftSyncService & diff calculation', () => {
         true,
       );
       expect(result.nextPrice).toBe(15000);
-      expect(result.clearDiscount).toBe(false);
+      expect(result.priceChangeWarning).toBeDefined();
+      expect(result.priceChangeWarning?.exceedsNewPrice).toBe(false);
+      expect(result.priceChangeWarning?.manualDiscountPrice).toBe(12000);
     });
 
     it('does not update price when syncPrices is false', () => {
@@ -163,9 +167,11 @@ describe('ArmsoftSyncService & diff calculation', () => {
       expect(result.updatedCount).toBe(1);
       expect(result.changes[0].nextQuantity).toBe(5); // 6 - 1 pending
       expect(result.changes[0].nextPrice).toBe(14500);
+      expect(result.priceChangeWarnings).toHaveLength(1);
+      expect(result.priceChangeWarnings[0].manualDiscountPrice).toBe(12000);
     });
 
-    it('acquires & releases lock and writes changes transactionally on live sync', async () => {
+    it('acquires & releases lock and writes changes transactionally without touching discountPrice', async () => {
       const { prisma, redis, sqlClient } = makeMocks();
       const service = new ArmsoftSyncService(prisma, redis, sqlClient);
 
@@ -173,8 +179,15 @@ describe('ArmsoftSyncService & diff calculation', () => {
 
       expect(redis.acquireLock).toHaveBeenCalledTimes(1);
       expect(prisma.$transaction).toHaveBeenCalledTimes(1);
+      expect(prisma.product.update).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: { id: 61163 },
+          data: expect.not.objectContaining({ discountPrice: expect.anything() }),
+        }),
+      );
       expect(redis.releaseLock).toHaveBeenCalledTimes(1);
       expect(result.updatedCount).toBe(1);
+      expect(result.priceChangeWarnings).toHaveLength(1);
       expect(result.runId).toBe('run-1');
     });
 

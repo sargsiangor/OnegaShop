@@ -17,6 +17,7 @@ import {
 import { normalizeCategoryId, normalizeSubcategoryId } from './category-normalizer';
 import { detectImageType, mirrorExternalImagesBatch } from './image-mirror.util';
 import { CategoryService } from '../category/category.service';
+import { DiscountService } from '../discount/discount.service';
 
 const MAX_IMPORT_ROWS = 1000;
 
@@ -145,6 +146,7 @@ export class AdminService {
   constructor(
     private prisma: PrismaService,
     private categoryService: CategoryService,
+    private discountService: DiscountService,
   ) {}
 
   async getProducts() {
@@ -152,10 +154,13 @@ export class AdminService {
       orderBy: { id: 'desc' },
       include: { _count: { select: { likedBy: true } } },
     });
-    return products.map(({ _count, ...rest }) => ({
-      ...rest,
-      likesCount: _count?.likedBy ?? 0,
-    }));
+    return this.discountService.applyDiscountsToProducts(
+      products.map(({ _count, ...rest }) => ({
+        ...rest,
+        likesCount: _count?.likedBy ?? 0,
+      })),
+      { includeAdminMeta: true },
+    );
   }
 
   async createProduct(data: CreateProductDto) {
