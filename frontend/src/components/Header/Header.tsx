@@ -160,6 +160,8 @@ const Header = () => {
               src="/logo_hovered.png"
               alt=""
               aria-hidden="true"
+              loading="lazy"
+              decoding="async"
               className={`${styles.logoImage} ${styles.logoHover}`}
             />
           </span>

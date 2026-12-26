@@ -1,8 +1,4 @@
 node_modules
 .next
-out
-build
-npm-debug.log
-Dockerfile
-.dockerignore
-.env
+.git
+npm-debug.log*
