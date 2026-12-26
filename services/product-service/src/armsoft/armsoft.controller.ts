@@ -63,4 +63,9 @@ export class ArmsoftController {
       syncPrices: body?.syncPrices,
     });
   }
+
+  @Post('dismiss-warnings')
+  async dismissWarnings() {
+    return this.armsoftSync.dismissPriceChangeWarnings();
+  }
 }
