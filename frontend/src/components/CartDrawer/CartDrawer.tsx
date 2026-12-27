@@ -13,6 +13,7 @@ import {
   Plus,
   User,
   Phone,
+  MapPin,
   ArrowRight,
   Sparkles,
 } from 'lucide-react';
@@ -52,11 +53,19 @@ const CartDrawer = () => {
     totalItems,
     clearCart,
   } = useCart();
-  const { isAuthenticated, openLoginModal, userName } = useAuth();
+  const {
+    isAuthenticated,
+    openLoginModal,
+    userName,
+    userPhone,
+    userDeliveryCity,
+    userDeliveryAddress,
+  } = useAuth();
 
   const [activeTab, setActiveTab] = useState<'cart' | 'orders'>('cart');
   const [phone, setPhone] = useState('');
   const [name, setName] = useState('');
+  const [deliveryAddress, setDeliveryAddress] = useState('');
   const [error, setError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
@@ -69,6 +78,20 @@ const CartDrawer = () => {
     closeCartDrawer();
   }, [closeCartDrawer]);
 
+  const savedProfileLocation = [userDeliveryCity, userDeliveryAddress].filter(Boolean).join(', ');
+
+  useEffect(() => {
+    if (userName) setName(userName);
+  }, [userName]);
+
+  useEffect(() => {
+    if (userPhone) setPhone(userPhone);
+  }, [userPhone]);
+
+  useEffect(() => {
+    if (savedProfileLocation) setDeliveryAddress(savedProfileLocation);
+  }, [savedProfileLocation]);
+
   useEffect(() => {
     if (isCartDrawerOpen) {
       setActiveTab(drawerInitialTab);
@@ -78,8 +101,20 @@ const CartDrawer = () => {
       if (userName && !name) {
         setName(userName);
       }
+      if (userPhone && !phone) {
+        setPhone(userPhone);
+      }
+      if (savedProfileLocation && !deliveryAddress) {
+        setDeliveryAddress(savedProfileLocation);
+      }
     }
-  }, [isCartDrawerOpen, drawerInitialTab, userName]);
+  }, [
+    isCartDrawerOpen,
+    drawerInitialTab,
+    userName,
+    userPhone,
+    savedProfileLocation,
+  ]);
 
   useEffect(() => {
     if (!isCartDrawerOpen) return;
@@ -143,6 +178,8 @@ const CartDrawer = () => {
         name: 'Full Name',
         namePlaceholder: 'Your name',
         phone: 'Phone Number',
+        address: 'Delivery Address',
+        addressPlaceholder: 'City, street, building, apt (optional)',
         phoneError:
           'Please provide a valid phone number; we will call you to confirm your order before processing.',
         successTitle: 'Order Submitted!',
@@ -171,6 +208,8 @@ const CartDrawer = () => {
         name: 'Полное имя',
         namePlaceholder: 'Ваше имя',
         phone: 'Номер телефона',
+        address: 'Адрес доставки',
+        addressPlaceholder: 'Город, улица, дом, кв. (опц.)',
         phoneError:
           'Пожалуйста, введите корректный номер телефона; мы позвоним вам для подтверждения заказа.',
         successTitle: 'Заказ оформлен!',
@@ -199,6 +238,8 @@ const CartDrawer = () => {
         name: 'Անուն Ազգանուն',
         namePlaceholder: 'Ձեր անունը',
         phone: 'Հեռախոսահամար',
+        address: 'Առաքման հասցե',
+        addressPlaceholder: 'Քաղաք, փողոց, շենք, բն․ (ըստ ցանկության)',
         phoneError:
           'Խնդրում ենք մուտքագրել վավեր հեռախոսահամար, մենք կզանգահարենք ձեզ հաստատելու համար:',
         successTitle: 'Պատվերը Գրանցված է!',
@@ -215,8 +256,9 @@ const CartDrawer = () => {
   };
 
   const validatePhone = (p: string) => {
-    const phoneRegex = /^[\+]?[(]?[0-9]{3}[)]?[-\s\.]?[0-9]{3}[-\s\.]?[0-9]{2,6}$/im;
-    return phoneRegex.test(p);
+    const trimmed = p.trim();
+    const digits = trimmed.replace(/\D/g, '');
+    return /^[+\d\s()-]{6,32}$/.test(trimmed) && digits.length >= 6;
   };
 
   const totalSavings = cartItems.reduce((sum, item) => {
@@ -261,7 +303,8 @@ const CartDrawer = () => {
           },
           body: JSON.stringify({
             items,
-            phone,
+            phone: phone.trim(),
+            ...(deliveryAddress.trim() ? { deliveryAddress: deliveryAddress.trim() } : {}),
           }),
         },
       );
@@ -272,8 +315,9 @@ const CartDrawer = () => {
 
       setIsSuccess(true);
       clearCart();
-      setPhone('');
+      setPhone(userPhone || '');
       setName(userName || '');
+      setDeliveryAddress(savedProfileLocation);
     } catch (err) {
       console.error(err);
       setError(getTranslation('orderError'));
@@ -650,6 +694,20 @@ const CartDrawer = () => {
                         placeholder="+374 __ ___ ___"
                       />
                     </div>
+                  </div>
+                </div>
+
+                <div className={styles.inputGroup}>
+                  <label>{getTranslation('address')}</label>
+                  <div className={styles.inputFieldWrap}>
+                    <MapPin size={15} className={styles.inputIcon} />
+                    <input
+                      type="text"
+                      value={deliveryAddress}
+                      onChange={(e) => setDeliveryAddress(e.target.value)}
+                      placeholder={getTranslation('addressPlaceholder')}
+                      maxLength={300}
+                    />
                   </div>
                 </div>
 

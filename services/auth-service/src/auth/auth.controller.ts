@@ -2,14 +2,18 @@ import {
   Controller,
   Post,
   Get,
+  Patch,
   Body,
   Query,
   Res,
   Req,
   UseGuards,
+  UseInterceptors,
+  UploadedFile,
   HttpCode,
   HttpStatus,
 } from '@nestjs/common';
+import { FileInterceptor } from '@nestjs/platform-express';
 import type { Request, Response } from 'express';
 import { Throttle } from '@nestjs/throttler';
 import { DownstreamAuthGuard } from '@onegashop/shared';
@@ -21,6 +25,7 @@ import {
   ForgotPasswordDto,
   ResetPasswordDto,
   OAuthExchangeDto,
+  UpdateProfileDto,
 } from './dto/auth.dto';
 
 const AUTH_COOKIE_NAME = 'onega_token';
@@ -76,6 +81,25 @@ export class AuthController {
   @UseGuards(DownstreamAuthGuard)
   async getMe(@Req() req: any) {
     return this.authService.getCurrentUser(req.user.id);
+  }
+
+  @Throttle({ default: { limit: 20, ttl: 60000 } })
+  @Patch('profile')
+  @UseGuards(DownstreamAuthGuard)
+  async updateProfile(@Req() req: any, @Body() dto: UpdateProfileDto) {
+    return this.authService.updateProfile(req.user.id, dto);
+  }
+
+  @Throttle({ default: { limit: 10, ttl: 60000 } })
+  @Post('profile/avatar')
+  @UseGuards(DownstreamAuthGuard)
+  @UseInterceptors(
+    FileInterceptor('file', {
+      limits: { fileSize: 5 * 1024 * 1024 },
+    }),
+  )
+  async uploadAvatar(@Req() req: any, @UploadedFile() file: any) {
+    return this.authService.uploadAvatar(req.user.id, file);
   }
 
   @Post('logout')

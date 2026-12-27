@@ -19,6 +19,7 @@ import { useLanguage } from '@/context/LanguageContext';
 import { useCart } from '@/context/CartContext';
 import MegaMenu from '../MegaMenu/MegaMenu';
 import { HERO_THEME_EVENT } from '@/config/heroThemes';
+import { resolveMediaUrl } from '@/utils/mediaUrl';
 
 const Header = () => {
   const pathname = usePathname();
@@ -113,6 +114,7 @@ const Header = () => {
       en: {
         login: 'Log in',
         logout: 'Log out',
+        myProfile: 'My Profile',
         myOrders: 'My Orders',
         wishlist: 'Wishlist',
         adminPanel: 'Admin Dashboard',
@@ -121,6 +123,7 @@ const Header = () => {
       ru: {
         login: 'Войти',
         logout: 'Выйти',
+        myProfile: 'Мой профиль',
         myOrders: 'Мои заказы',
         wishlist: 'Избранное',
         adminPanel: 'Панель админа',
@@ -129,6 +132,7 @@ const Header = () => {
       arm: {
         login: 'Մուտք',
         logout: 'Ելք',
+        myProfile: 'Իմ պրոֆիլը',
         myOrders: 'Իմ պատվերները',
         wishlist: 'Նախընտրածներ',
         adminPanel: 'Ադմինի վահանակ',
@@ -204,7 +208,7 @@ const Header = () => {
             >
               {userAvatar ? (
                 <img
-                  src={userAvatar}
+                  src={resolveMediaUrl(userAvatar)}
                   alt={displayName || 'User'}
                   referrerPolicy="no-referrer"
                   className={styles.avatarImg}
@@ -242,6 +246,15 @@ const Header = () => {
                   </div>
 
                   <div className={styles.profileMenuList}>
+                    <Link
+                      href="/profile"
+                      className={styles.profileMenuItem}
+                      onClick={() => setIsProfileOpen(false)}
+                    >
+                      <User size={16} />
+                      <span>{getTranslation('myProfile')}</span>
+                    </Link>
+
                     <button
                       type="button"
                       className={styles.profileMenuItem}

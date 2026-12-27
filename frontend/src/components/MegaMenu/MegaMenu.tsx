@@ -243,6 +243,7 @@ export default function MegaMenu() {
         allCatalog: 'Տեսականի',
         wishlist: 'Նախընտրած',
         bag: 'Զամբյուղ',
+        profile: 'Պրոֆիլ',
         orders: 'Պատվերներ',
         login: 'Մուտք',
         admin: 'Ադմին',
@@ -255,6 +256,7 @@ export default function MegaMenu() {
         allCatalog: 'Каталог',
         wishlist: 'Избранное',
         bag: 'Корзина',
+        profile: 'Профиль',
         orders: 'Заказы',
         login: 'Войти',
         admin: 'Админ',
@@ -266,6 +268,7 @@ export default function MegaMenu() {
       allCatalog: 'All Catalog',
       wishlist: 'Wishlist',
       bag: 'Your Bag',
+      profile: 'My Profile',
       orders: 'My Orders',
       login: 'Log in',
       admin: 'Admin',
@@ -428,29 +431,39 @@ export default function MegaMenu() {
                   </button>
 
                   {isAuthenticated ? (
-                    userRole === 'ADMIN' ? (
+                    <>
                       <Link
-                        href="/admin"
+                        href="/profile"
                         className={styles.shortcutTile}
                         onClick={() => setIsMobileMenuOpen(false)}
                       >
-                        <ShieldCheck size={16} className={styles.shortcutIcon} />
-                        <span>{drawerLabels.admin}</span>
+                        <User size={16} className={styles.shortcutIcon} />
+                        <span>{drawerLabels.profile}</span>
                       </Link>
-                    ) : (
-                      <button
-                        type="button"
-                        className={styles.shortcutTile}
-                        onClick={() => {
-                          setIsMobileMenuOpen(false);
-                          closeFavoritesDrawer();
-                          openOrdersDrawer();
-                        }}
-                      >
-                        <Package size={16} className={styles.shortcutIcon} />
-                        <span>{drawerLabels.orders}</span>
-                      </button>
-                    )
+                      {userRole === 'ADMIN' ? (
+                        <Link
+                          href="/admin"
+                          className={styles.shortcutTile}
+                          onClick={() => setIsMobileMenuOpen(false)}
+                        >
+                          <ShieldCheck size={16} className={styles.shortcutIcon} />
+                          <span>{drawerLabels.admin}</span>
+                        </Link>
+                      ) : (
+                        <button
+                          type="button"
+                          className={styles.shortcutTile}
+                          onClick={() => {
+                            setIsMobileMenuOpen(false);
+                            closeFavoritesDrawer();
+                            openOrdersDrawer();
+                          }}
+                        >
+                          <Package size={16} className={styles.shortcutIcon} />
+                          <span>{drawerLabels.orders}</span>
+                        </button>
+                      )}
+                    </>
                   ) : (
                     <button
                       type="button"

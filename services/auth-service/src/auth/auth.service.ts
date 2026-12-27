@@ -14,11 +14,47 @@ import {
   VerifyOtpDto,
   ForgotPasswordDto,
   ResetPasswordDto,
+  UpdateProfileDto,
 } from './dto/auth.dto';
 import { JwtService } from '@nestjs/jwt';
 import { RedisService } from '../redis/redis.service';
 import { MailService } from '../mail/mail.service';
 import * as crypto from 'crypto';
+import * as fs from 'fs';
+import * as path from 'path';
+
+const PHONE_REGEX = /^[+\d\s()-]{6,32}$/;
+const MAX_AVATAR_BYTES = 5 * 1024 * 1024; // 5 MB
+
+export function detectAvatarExtension(buffer: Buffer): 'jpg' | 'png' | 'webp' | 'gif' | null {
+  if (!buffer || buffer.length < 12) return null;
+  // JPEG: FF D8 FF
+  if (buffer[0] === 0xff && buffer[1] === 0xd8 && buffer[2] === 0xff) return 'jpg';
+  // PNG: 89 50 4E 47 0D 0A 1A 0A
+  if (
+    buffer[0] === 0x89 &&
+    buffer[1] === 0x50 &&
+    buffer[2] === 0x4e &&
+    buffer[3] === 0x47 &&
+    buffer[4] === 0x0d &&
+    buffer[5] === 0x0a &&
+    buffer[6] === 0x1a &&
+    buffer[7] === 0x0a
+  ) {
+    return 'png';
+  }
+  // WebP: RIFF....WEBP
+  if (
+    buffer.subarray(0, 4).toString('ascii') === 'RIFF' &&
+    buffer.subarray(8, 12).toString('ascii') === 'WEBP'
+  ) {
+    return 'webp';
+  }
+  // GIF: GIF87a or GIF89a
+  const gifHead = buffer.subarray(0, 6).toString('ascii');
+  if (gifHead === 'GIF87a' || gifHead === 'GIF89a') return 'gif';
+  return null;
+}
 
 const OTP_TTL_SECONDS = 300;
 const OAUTH_STATE_TTL_SECONDS = 300;
@@ -156,6 +192,9 @@ export class AuthService {
         email: true,
         name: true,
         avatarUrl: true,
+        phone: true,
+        deliveryCity: true,
+        deliveryAddress: true,
         role: true,
         isVerified: true,
         googleId: true,
@@ -163,6 +202,7 @@ export class AuthService {
         password: true,
         createdAt: true,
         likedProducts: { select: { id: true } },
+        _count: { select: { orders: true } },
       },
     });
     if (!user) {
@@ -173,14 +213,131 @@ export class AuthService {
       email: user.email,
       name: user.name,
       avatarUrl: user.avatarUrl,
+      phone: user.phone,
+      deliveryCity: user.deliveryCity,
+      deliveryAddress: user.deliveryAddress,
       role: user.role,
       isVerified: user.isVerified,
       hasPassword: Boolean(user.password),
       googleLinked: Boolean(user.googleId),
       facebookLinked: Boolean(user.facebookId),
       likedProductIds: user.likedProducts.map((p) => p.id),
+      ordersCount: user._count?.orders ?? 0,
       createdAt: user.createdAt,
     };
+  }
+
+  private getAvatarsDir(): string {
+    const baseUploads = process.env.UPLOADS_DIR || '/app/uploads';
+    const avatarsDir = path.join(baseUploads, 'avatars');
+    if (!fs.existsSync(avatarsDir)) {
+      fs.mkdirSync(avatarsDir, { recursive: true });
+    }
+    return avatarsDir;
+  }
+
+  private removeLocalAvatarIfOwned(avatarUrl: string | null | undefined) {
+    if (!avatarUrl || !avatarUrl.startsWith('/uploads/avatars/')) return;
+    const filename = path.basename(avatarUrl);
+    if (!filename || filename.includes('..') || filename.includes('/')) return;
+    const fullPath = path.join(this.getAvatarsDir(), filename);
+    try {
+      if (fs.existsSync(fullPath)) {
+        fs.unlinkSync(fullPath);
+      }
+    } catch (err: any) {
+      this.logger.warn(`Failed to remove previous avatar file ${filename}: ${err?.message}`);
+    }
+  }
+
+  async updateProfile(userId: string, dto: UpdateProfileDto) {
+    const existing = await this.prisma.user.findUnique({
+      where: { id: userId },
+      select: { id: true, avatarUrl: true },
+    });
+    if (!existing) {
+      throw new UnauthorizedException('User not found');
+    }
+
+    const updateData: Record<string, any> = {};
+
+    if (dto.name !== undefined) {
+      const trimmed = typeof dto.name === 'string' ? dto.name.trim() : '';
+      updateData.name = trimmed ? trimmed.slice(0, 80) : null;
+    }
+
+    if (dto.phone !== undefined) {
+      const trimmed = typeof dto.phone === 'string' ? dto.phone.trim() : '';
+      if (trimmed && !PHONE_REGEX.test(trimmed)) {
+        throw new BadRequestException(
+          'Phone number must be 6–32 characters and contain only digits, spaces, +, -, or parentheses.',
+        );
+      }
+      updateData.phone = trimmed || null;
+    }
+
+    if (dto.deliveryCity !== undefined) {
+      const trimmed = typeof dto.deliveryCity === 'string' ? dto.deliveryCity.trim() : '';
+      updateData.deliveryCity = trimmed ? trimmed.slice(0, 80) : null;
+    }
+
+    if (dto.deliveryAddress !== undefined) {
+      const trimmed = typeof dto.deliveryAddress === 'string' ? dto.deliveryAddress.trim() : '';
+      updateData.deliveryAddress = trimmed ? trimmed.slice(0, 240) : null;
+    }
+
+    if (dto.removeAvatar) {
+      this.removeLocalAvatarIfOwned(existing.avatarUrl);
+      updateData.avatarUrl = null;
+    }
+
+    if (Object.keys(updateData).length > 0) {
+      await this.prisma.user.update({
+        where: { id: userId },
+        data: updateData,
+      });
+    }
+
+    return this.getCurrentUser(userId);
+  }
+
+  async uploadAvatar(
+    userId: string,
+    file: { buffer?: Buffer; size?: number; originalname?: string } | undefined,
+  ) {
+    if (!file || !file.buffer || file.buffer.length === 0) {
+      throw new BadRequestException('Please select an image file to upload.');
+    }
+    if (file.buffer.length > MAX_AVATAR_BYTES) {
+      throw new BadRequestException('Profile image must be 5 MB or smaller.');
+    }
+
+    const ext = detectAvatarExtension(file.buffer);
+    if (!ext) {
+      throw new BadRequestException('Unsupported image format. Please use JPG, PNG, WebP, or GIF.');
+    }
+
+    const existing = await this.prisma.user.findUnique({
+      where: { id: userId },
+      select: { id: true, avatarUrl: true },
+    });
+    if (!existing) {
+      throw new UnauthorizedException('User not found');
+    }
+
+    const avatarsDir = this.getAvatarsDir();
+    const filename = `${crypto.randomUUID()}.${ext}`;
+    const fullPath = path.join(avatarsDir, filename);
+    fs.writeFileSync(fullPath, file.buffer);
+
+    const nextAvatarUrl = `/uploads/avatars/${filename}`;
+    await this.prisma.user.update({
+      where: { id: userId },
+      data: { avatarUrl: nextAvatarUrl },
+    });
+
+    this.removeLocalAvatarIfOwned(existing.avatarUrl);
+    return this.getCurrentUser(userId);
   }
 
   async login(dto: LoginDto) {

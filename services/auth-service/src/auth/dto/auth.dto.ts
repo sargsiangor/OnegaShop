@@ -1,4 +1,13 @@
-import { IsEmail, IsNotEmpty, IsString, Matches, MaxLength, MinLength } from 'class-validator';
+import {
+  IsBoolean,
+  IsEmail,
+  IsNotEmpty,
+  IsOptional,
+  IsString,
+  Matches,
+  MaxLength,
+  MinLength,
+} from 'class-validator';
 import { Match } from '../decorators/match.decorator';
 
 export class LoginDto {
@@ -57,4 +66,30 @@ export class OAuthExchangeDto {
   @IsNotEmpty()
   @MaxLength(128)
   ticket: string;
+}
+
+export class UpdateProfileDto {
+  @IsOptional()
+  @IsString()
+  @MaxLength(80)
+  name?: string | null;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(32)
+  phone?: string | null;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(80)
+  deliveryCity?: string | null;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(240)
+  deliveryAddress?: string | null;
+
+  @IsOptional()
+  @IsBoolean()
+  removeAvatar?: boolean;
 }

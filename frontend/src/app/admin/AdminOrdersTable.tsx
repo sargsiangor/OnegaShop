@@ -38,6 +38,7 @@ interface Order {
   status: 'PENDING' | 'APPLIED' | 'CANCELED' | string;
   total: number;
   totalPrice?: number;
+  deliveryAddress?: string | null;
   phone?: string;
   phoneNumber?: string;
   createdAt: string;
@@ -301,16 +302,38 @@ export default function AdminOrdersTable({
                           }
                           if (dialablePhone.length >= 3) {
                             return (
-                              <a
-                                href={`tel:${dialablePhone}`}
-                                className={styles.phoneLink}
-                              >
-                                <Phone size={13} />
-                                {rawPhone}
-                              </a>
+                              <>
+                                <a
+                                  href={`tel:${dialablePhone}`}
+                                  className={styles.phoneLink}
+                                >
+                                  <Phone size={13} />
+                                  {rawPhone}
+                                </a>
+                                {order.deliveryAddress && (
+                                  <span
+                                    className={styles.productMetaSub}
+                                    style={{ display: 'block', marginTop: '0.25rem' }}
+                                  >
+                                    {order.deliveryAddress}
+                                  </span>
+                                )}
+                              </>
                             );
                           }
-                          return <span>{rawPhone}</span>;
+                          return (
+                            <>
+                              <span>{rawPhone}</span>
+                              {order.deliveryAddress && (
+                                <span
+                                  className={styles.productMetaSub}
+                                  style={{ display: 'block', marginTop: '0.25rem' }}
+                                >
+                                  {order.deliveryAddress}
+                                </span>
+                              )}
+                            </>
+                          );
                         })()}
                       </td>
                       <td>

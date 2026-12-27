@@ -8,7 +8,7 @@ export class OrderService {
   constructor(private prisma: PrismaService) {}
 
   async createOrder(userId: string, data: CreateOrderDto) {
-    const { items, phone } = data;
+    const { items, phone, deliveryAddress } = data;
 
     if (!items || !items.length) {
       throw new BadRequestException('Order must contain at least one item');
@@ -18,6 +18,7 @@ export class OrderService {
     if (!trimmedPhone) {
       throw new BadRequestException('Phone number is required');
     }
+    const trimmedAddress = deliveryAddress?.trim() || null;
 
     // Deduplicate productIds and sum quantities
     const quantityByProductId = new Map<number, number>();
@@ -95,6 +96,7 @@ export class OrderService {
         data: {
           userId,
           phone: trimmedPhone,
+          ...(trimmedAddress ? { deliveryAddress: trimmedAddress } : {}),
           total: serverTotal,
           status: 'PENDING',
         },

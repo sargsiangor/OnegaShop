@@ -5,6 +5,7 @@ import {
   IsArray,
   IsInt,
   IsNotEmpty,
+  IsOptional,
   IsString,
   Matches,
   Max,
@@ -39,4 +40,9 @@ export class CreateOrderDto {
     message: 'Phone number may only contain digits, spaces, +, -, and parentheses',
   })
   phone: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(300)
+  deliveryAddress?: string;
 }

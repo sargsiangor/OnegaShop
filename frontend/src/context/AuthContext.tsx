@@ -9,6 +9,16 @@ interface AuthContextType {
   userEmail: string | null;
   userName: string | null;
   userAvatar: string | null;
+  userPhone: string | null;
+  userDeliveryCity: string | null;
+  userDeliveryAddress: string | null;
+  userCreatedAt: string | null;
+  userOrdersCount: number;
+  authProviders: {
+    hasPassword: boolean;
+    googleLinked: boolean;
+    facebookLinked: boolean;
+  };
   refreshSession: () => Promise<boolean>;
   logout: () => Promise<void>;
   favorites: number[];
@@ -36,6 +46,16 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [userEmail, setUserEmail] = useState<string | null>(null);
   const [userName, setUserName] = useState<string | null>(null);
   const [userAvatar, setUserAvatar] = useState<string | null>(null);
+  const [userPhone, setUserPhone] = useState<string | null>(null);
+  const [userDeliveryCity, setUserDeliveryCity] = useState<string | null>(null);
+  const [userDeliveryAddress, setUserDeliveryAddress] = useState<string | null>(null);
+  const [userCreatedAt, setUserCreatedAt] = useState<string | null>(null);
+  const [userOrdersCount, setUserOrdersCount] = useState<number>(0);
+  const [authProviders, setAuthProviders] = useState({
+    hasPassword: false,
+    googleLinked: false,
+    facebookLinked: false,
+  });
 
   const [favorites, setFavorites] = useState<number[]>([]);
   const [likeCountOverrides, setLikeCountOverrides] = useState<Record<number, number>>({});
@@ -47,6 +67,12 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     setUserEmail(null);
     setUserName(null);
     setUserAvatar(null);
+    setUserPhone(null);
+    setUserDeliveryCity(null);
+    setUserDeliveryAddress(null);
+    setUserCreatedAt(null);
+    setUserOrdersCount(0);
+    setAuthProviders({ hasPassword: false, googleLinked: false, facebookLinked: false });
     setFavorites([]);
     setLikeCountOverrides({});
     setIsAuthenticated(false);
@@ -67,6 +93,16 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       setUserEmail(me.email || null);
       setUserName(me.name || null);
       setUserAvatar(me.avatarUrl || null);
+      setUserPhone(me.phone || null);
+      setUserDeliveryCity(me.deliveryCity || null);
+      setUserDeliveryAddress(me.deliveryAddress || null);
+      setUserCreatedAt(me.createdAt || null);
+      setUserOrdersCount(Number(me.ordersCount ?? 0));
+      setAuthProviders({
+        hasPassword: Boolean(me.hasPassword),
+        googleLinked: Boolean(me.googleLinked),
+        facebookLinked: Boolean(me.facebookLinked),
+      });
       setFavorites(Array.isArray(me.likedProductIds) ? me.likedProductIds : []);
       setIsAuthenticated(true);
       return true;
@@ -171,6 +207,12 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         userEmail,
         userName,
         userAvatar,
+        userPhone,
+        userDeliveryCity,
+        userDeliveryAddress,
+        userCreatedAt,
+        userOrdersCount,
+        authProviders,
         refreshSession,
         logout,
         favorites,
