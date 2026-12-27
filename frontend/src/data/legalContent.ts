@@ -25,6 +25,8 @@ export const MERCHANT_INFO: Record<
     legalNameValue: string;
     tinLabel: string;
     tinValue: string;
+    regNumberLabel: string;
+    regNumberValue: string;
     addressLabel: string;
     addressValue: string;
     phoneLabel: string;
@@ -36,11 +38,13 @@ export const MERCHANT_INFO: Record<
   en: {
     heading: 'Merchant & Contact Details',
     legalNameLabel: 'Legal Entity (IE / ԱՁ):',
-    legalNameValue: 'IE [Legal Name Placeholder] — OnegaShop',
+    legalNameValue: 'IE Ani Zakharyan',
     tinLabel: 'TIN / ՀՎՀՀ:',
-    tinValue: '[00000000]',
-    addressLabel: 'Store & Legal Address:',
-    addressValue: 'Syunik, Kajaran, Lernagortsner 16/33, Republic of Armenia',
+    tinValue: '78648813',
+    regNumberLabel: 'State Registration Number:',
+    regNumberValue: '72.714458',
+    addressLabel: 'Business Address:',
+    addressValue: '4/1 Shahumyan St., Kajaran 3309, Syunik, Armenia',
     phoneLabel: 'Phone:',
     phoneValue: '+374 93 099 236',
     emailLabel: 'Email:',
@@ -49,11 +53,13 @@ export const MERCHANT_INFO: Record<
   ru: {
     heading: 'Реквизиты и контакты продавца',
     legalNameLabel: 'Юридическое лицо (ИП / ԱՁ):',
-    legalNameValue: 'ИП [Полное юридическое наименование] — OnegaShop',
+    legalNameValue: 'ИП Ани Захарян',
     tinLabel: 'ИНН / ՀՎՀՀ:',
-    tinValue: '[00000000]',
-    addressLabel: 'Юридический и фактический адрес:',
-    addressValue: 'Республика Армения, Сюник, Каджаран, ул. Лернагорцнер 16/33',
+    tinValue: '78648813',
+    regNumberLabel: 'Гос. регистрационный номер:',
+    regNumberValue: '72.714458',
+    addressLabel: 'Юридический адрес:',
+    addressValue: 'Армения, Сюникская область, г. Каджаран 3309, ул. Шаумяна 4/1',
     phoneLabel: 'Телефон:',
     phoneValue: '+374 93 099 236',
     emailLabel: 'Эл. почта:',
@@ -62,11 +68,13 @@ export const MERCHANT_INFO: Record<
   arm: {
     heading: 'Վաճառողի տվյալներ և կապ',
     legalNameLabel: 'Իրավաբանական անուն (ԱՁ)․',
-    legalNameValue: 'ԱՁ [Իրավաբանական անուն Ազգանուն] — OnegaShop',
+    legalNameValue: 'ԱՁ Անի Զախարյան',
     tinLabel: 'ՀՎՀՀ․',
-    tinValue: '[00000000]',
-    addressLabel: 'Խանութի և իրավաբանական հասցե․',
-    addressValue: 'ՀՀ, Սյունիքի մարզ, ք․ Քաջարան, Լեռնագործներ 16/33',
+    tinValue: '78648813',
+    regNumberLabel: 'Պետ․ գրանցման համար․',
+    regNumberValue: '72.714458',
+    addressLabel: 'Իրավաբանական հասցե․',
+    addressValue: 'ՀՀ, Սյունիքի մարզ, ք. Քաջարան 3309, Շահումյան փ. 4/1',
     phoneLabel: 'Հեռախոս․',
     phoneValue: '+374 93 099 236',
     emailLabel: 'Էլ․ փոստ․',

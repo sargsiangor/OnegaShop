@@ -807,6 +807,42 @@
   padding-top: 0.15rem;
 }
 
+.termsCheckboxRow {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.55rem;
+  cursor: pointer;
+  padding: 0.2rem 0.15rem;
+  user-select: none;
+}
+
+.termsCheckboxInput {
+  width: 17px;
+  height: 17px;
+  margin-top: 0.1rem;
+  flex-shrink: 0;
+  accent-color: var(--salmon);
+  cursor: pointer;
+}
+
+.termsCheckboxText {
+  font-size: 0.77rem;
+  line-height: 1.45;
+  color: #463631;
+}
+
+.termsLink {
+  color: var(--salmon-ink);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  transition: color 0.18s ease;
+}
+
+.termsLink:hover {
+  color: var(--salmon);
+}
+
 .errorText {
   color: #b42b2b;
   font-size: 0.78rem;
@@ -993,8 +1029,13 @@
 
 :global(html[data-hero-ink='light']) .paymentMethodLabel,
 :global(html[data-hero-ink='light']) .paymentOptionSub,
-:global(html[data-hero-ink='light']) .orderPaymentBadge {
+:global(html[data-hero-ink='light']) .orderPaymentBadge,
+:global(html[data-hero-ink='light']) .termsCheckboxText {
   color: rgba(255, 252, 248, 0.86);
+}
+
+:global(html[data-hero-ink='light']) .termsLink {
+  color: var(--salmon-soft);
 }
 
 :global(html[data-hero-ink='light']) .paymentOptionTop {

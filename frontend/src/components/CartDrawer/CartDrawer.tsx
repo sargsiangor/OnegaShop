@@ -70,6 +70,7 @@ const CartDrawer = () => {
   const [name, setName] = useState('');
   const [deliveryAddress, setDeliveryAddress] = useState('');
   const [paymentMethod, setPaymentMethod] = useState<'CARD' | 'CASH_ON_DELIVERY'>('CARD');
+  const [acceptedTerms, setAcceptedTerms] = useState(false);
   const [error, setError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
@@ -208,6 +209,11 @@ const CartDrawer = () => {
         badgeCardFailed: 'Card · Failed',
         badgeCod: 'Cash on Delivery',
         orderLabel: 'Order',
+        termsPrefix: 'I agree to the ',
+        termsLink: 'Terms & Conditions',
+        termsAnd: ' and ',
+        refundLink: 'Refund Policy',
+        termsSuffix: '',
       },
       ru: {
         cart: 'Ваша корзина',
@@ -252,6 +258,11 @@ const CartDrawer = () => {
         badgeCardFailed: 'Карта · Отклонено',
         badgeCod: 'Наличными',
         orderLabel: 'Заказ',
+        termsPrefix: 'Я соглашаюсь с ',
+        termsLink: 'Условиями и положениями',
+        termsAnd: ' и ',
+        refundLink: 'Политикой возврата',
+        termsSuffix: '',
       },
       arm: {
         cart: 'Ձեր զամբյուղը',
@@ -296,6 +307,11 @@ const CartDrawer = () => {
         badgeCardFailed: 'Քարտ · Չվճարված',
         badgeCod: 'Կանխիկ առաքում',
         orderLabel: 'Պատվեր',
+        termsPrefix: 'Ես համաձայն եմ ',
+        termsLink: 'Պայմաններին և դրույթներին',
+        termsAnd: ' և ',
+        refundLink: 'Վերադարձի քաղաքականությանը',
+        termsSuffix: '',
       },
     };
     return translations[lang]?.[key] || translations.en[key];
@@ -322,6 +338,10 @@ const CartDrawer = () => {
     if (!isAuthenticated) {
       closeCartDrawer();
       openLoginModal();
+      return;
+    }
+
+    if (!acceptedTerms) {
       return;
     }
 
@@ -863,13 +883,42 @@ const CartDrawer = () => {
                   )}
                 </div>
 
+                <label className={styles.termsCheckboxRow}>
+                  <input
+                    type="checkbox"
+                    className={styles.termsCheckboxInput}
+                    checked={acceptedTerms}
+                    onChange={(e) => setAcceptedTerms(e.target.checked)}
+                    required
+                  />
+                  <span className={styles.termsCheckboxText}>
+                    {getTranslation('termsPrefix')}
+                    <Link
+                      href="/terms"
+                      className={styles.termsLink}
+                      onClick={handleClose}
+                    >
+                      {getTranslation('termsLink')}
+                    </Link>
+                    {getTranslation('termsAnd')}
+                    <Link
+                      href="/refund-policy"
+                      className={styles.termsLink}
+                      onClick={handleClose}
+                    >
+                      {getTranslation('refundLink')}
+                    </Link>
+                    {getTranslation('termsSuffix')}
+                  </span>
+                </label>
+
                 {error && <span className={styles.errorText}>{error}</span>}
 
                 <motion.button
                   type="submit"
                   className={styles.checkoutBtn}
-                  disabled={isSubmitting}
-                  whileTap={!isSubmitting ? { scale: 0.985 } : undefined}
+                  disabled={isSubmitting || !acceptedTerms}
+                  whileTap={!isSubmitting && acceptedTerms ? { scale: 0.985 } : undefined}
                 >
                   <span>
                     {isSubmitting

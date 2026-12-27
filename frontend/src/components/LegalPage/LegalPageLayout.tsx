@@ -141,6 +141,10 @@ export default function LegalPageLayout({ slug }: LegalPageLayoutProps) {
               <strong>{merchant.tinValue}</strong>
             </div>
             <div className={styles.merchantItem}>
+              <span>{merchant.regNumberLabel}</span>
+              <strong>{merchant.regNumberValue}</strong>
+            </div>
+            <div className={styles.merchantItem}>
               <span>{merchant.addressLabel}</span>
               <strong>{merchant.addressValue}</strong>
             </div>

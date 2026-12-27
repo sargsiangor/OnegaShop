@@ -16,9 +16,13 @@ const Footer = () => {
       en: {
         desc: 'Discover your true aesthetic glow with our carefully curated cosmetics.',
         legalNameLabel: 'Legal Entity:',
-        legalName: 'IE [Legal Name Placeholder]',
+        legalName: 'IE Ani Zakharyan',
         tinLabel: 'TIN / ՀՎՀՀ:',
-        tin: '[00000000]',
+        tin: '78648813',
+        regNumberLabel: 'State Reg. Number:',
+        regNumber: '72.714458',
+        businessAddressLabel: 'Business Address:',
+        businessAddress: '4/1 Shahumyan St., Kajaran 3309, Syunik, Armenia',
         contact: 'Contact Us',
         legalTitle: 'Legal & Policies',
         terms: 'Terms & Conditions',
@@ -27,7 +31,7 @@ const Footer = () => {
         visit: 'Visit Our Store',
         phoneLabel: 'Phone:',
         emailLabel: 'Email:',
-        addressLabel: 'Address:',
+        addressLabel: 'Store Address:',
         address: 'Syunik, Kajaran, Lernagortsner 16/33',
         phone: '093 099 236',
         email: 'onegacosmetics@gmail.com',
@@ -36,9 +40,13 @@ const Footer = () => {
       ru: {
         desc: 'Откройте для себя истинное эстетическое сияние с нашей тщательно подобранной косметикой.',
         legalNameLabel: 'Юр. лицо (ИП / ԱՁ):',
-        legalName: 'ИП [Наименование юр. лица]',
+        legalName: 'ИП Ани Захарян',
         tinLabel: 'ИНН / ՀՎՀՀ:',
-        tin: '[00000000]',
+        tin: '78648813',
+        regNumberLabel: 'Гос. рег. номер:',
+        regNumber: '72.714458',
+        businessAddressLabel: 'Юридический адрес:',
+        businessAddress: 'Армения, Сюникская область, г. Каджаран 3309, ул. Шаумяна 4/1',
         contact: 'Связаться с нами',
         legalTitle: 'Правовая информация',
         terms: 'Условия и положения',
@@ -47,7 +55,7 @@ const Footer = () => {
         visit: 'Посетите наш магазин',
         phoneLabel: 'Телефон:',
         emailLabel: 'Эл. почта:',
-        addressLabel: 'Адрес:',
+        addressLabel: 'Адрес магазина:',
         address: 'Сюник, Каджаран, Лернагорцнер 16/33',
         phone: '093 099 236',
         email: 'onegacosmetics@gmail.com',
@@ -56,9 +64,13 @@ const Footer = () => {
       arm: {
         desc: 'Բացահայտեք ձեր իրական գեղեցկությունը մեր խնամքով ընտրված կոսմետիկայի միջոցով:',
         legalNameLabel: 'Իրավ․ անուն (ԱՁ)․',
-        legalName: 'ԱՁ [Անուն Ազգանուն]',
+        legalName: 'ԱՁ Անի Զախարյան',
         tinLabel: 'ՀՎՀՀ․',
-        tin: '[00000000]',
+        tin: '78648813',
+        regNumberLabel: 'Պետ․ գրանցման համար․',
+        regNumber: '72.714458',
+        businessAddressLabel: 'Իրավաբանական հասցե․',
+        businessAddress: 'ՀՀ, Սյունիքի մարզ, ք. Քաջարան 3309, Շահումյան փ. 4/1',
         contact: 'Կապ մեզ հետ',
         legalTitle: 'Իրավական էջեր',
         terms: 'Պայմաններ և դրույթներ',
@@ -67,7 +79,7 @@ const Footer = () => {
         visit: 'Այցելեք մեր խանութ',
         phoneLabel: 'Հեռախոս․',
         emailLabel: 'Էլ․ փոստ․',
-        addressLabel: 'Հասցե․',
+        addressLabel: 'Խանութի հասցե․',
         address: 'Սյունիք, Քաջարան, Լեռնագործներ 16/33',
         phone: '093 099 236',
         email: 'onegacosmetics@gmail.com',
@@ -92,6 +104,14 @@ const Footer = () => {
             <div className={styles.businessMetaRow}>
               <strong>{getTranslation('tinLabel')}</strong>{' '}
               <span>{getTranslation('tin')}</span>
+            </div>
+            <div className={styles.businessMetaRow}>
+              <strong>{getTranslation('regNumberLabel')}</strong>{' '}
+              <span>{getTranslation('regNumber')}</span>
+            </div>
+            <div className={styles.businessMetaRow}>
+              <strong>{getTranslation('businessAddressLabel')}</strong>{' '}
+              <span>{getTranslation('businessAddress')}</span>
             </div>
           </div>
 
