@@ -8,7 +8,9 @@ export class OrderService {
   constructor(private prisma: PrismaService) {}
 
   async createOrder(userId: string, data: CreateOrderDto) {
-    const { items, phone, deliveryAddress } = data;
+    const { items, phone, deliveryAddress, paymentMethod } = data;
+    const resolvedPaymentMethod =
+      paymentMethod === 'CARD' ? 'CARD' : 'CASH_ON_DELIVERY';
 
     if (!items || !items.length) {
       throw new BadRequestException('Order must contain at least one item');
@@ -99,6 +101,8 @@ export class OrderService {
           ...(trimmedAddress ? { deliveryAddress: trimmedAddress } : {}),
           total: serverTotal,
           status: 'PENDING',
+          paymentMethod: resolvedPaymentMethod,
+          paymentStatus: 'PENDING',
         },
       });
 
@@ -123,6 +127,18 @@ export class OrderService {
           include: {
             product: true,
           },
+        },
+        payments: {
+          select: {
+            id: true,
+            provider: true,
+            status: true,
+            amount: true,
+            currency: true,
+            createdAt: true,
+          },
+          orderBy: { createdAt: 'desc' },
+          take: 1,
         },
       },
       orderBy: { createdAt: 'desc' },

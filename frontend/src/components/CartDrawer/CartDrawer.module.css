@@ -581,6 +581,23 @@
   border-top: 1px dashed rgba(var(--salmon-rgb), 0.28);
 }
 
+.orderPaymentRow {
+  margin-bottom: 0.55rem;
+}
+
+.orderPaymentBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.32rem;
+  padding: 0.2rem 0.58rem;
+  border-radius: 9999px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: #463631;
+  background: rgba(var(--salmon-rgb), 0.12);
+  border: 1px solid rgba(var(--salmon-rgb), 0.24);
+}
+
 .orderTotalLabel {
   font-size: 0.8rem;
   font-weight: 600;
@@ -714,6 +731,80 @@
   background: rgba(255, 255, 255, 0.56);
   border-color: var(--salmon);
   box-shadow: 0 0 0 3px rgba(var(--salmon-rgb), 0.16);
+}
+
+/* Payment Method Selector */
+.paymentMethodGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.paymentMethodLabel {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #3a2c27;
+  padding-left: 0.15rem;
+}
+
+.paymentOptions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+}
+
+.paymentOptionBtn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.16rem;
+  padding: 0.56rem 0.72rem;
+  border-radius: 13px;
+  border: 1px solid rgba(var(--salmon-rgb), 0.3);
+  background: rgba(255, 255, 255, 0.32);
+  color: #2e221e;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease, transform 0.15s ease;
+}
+
+.paymentOptionBtn:hover {
+  border-color: var(--salmon);
+  background: rgba(255, 255, 255, 0.48);
+}
+
+.paymentOptionActive {
+  border-color: var(--salmon);
+  background: rgba(var(--salmon-rgb), 0.15);
+  box-shadow:
+    0 0 0 2px rgba(var(--salmon-rgb), 0.18),
+    inset 0 1px 0 rgba(255, 255, 255, 0.65);
+}
+
+.paymentOptionTop {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.36rem;
+  font-size: 0.8rem;
+  color: #1c1412;
+}
+
+.paymentOptionTop svg {
+  color: var(--salmon);
+  flex-shrink: 0;
+}
+
+.paymentOptionSub {
+  font-size: 0.68rem;
+  color: #5b4842;
+  line-height: 1.2;
+}
+
+.checkoutBadgesRow {
+  display: flex;
+  justify-content: flex-start;
+  padding-top: 0.15rem;
 }
 
 .errorText {
@@ -898,6 +989,26 @@
 
 :global(html[data-hero-ink='light']) .savingsRow {
   color: #95f2be;
+}
+
+:global(html[data-hero-ink='light']) .paymentMethodLabel,
+:global(html[data-hero-ink='light']) .paymentOptionSub,
+:global(html[data-hero-ink='light']) .orderPaymentBadge {
+  color: rgba(255, 252, 248, 0.86);
+}
+
+:global(html[data-hero-ink='light']) .paymentOptionTop {
+  color: #fffdfb;
+}
+
+:global(html[data-hero-ink='light']) .paymentOptionBtn {
+  background: rgba(16, 13, 14, 0.32);
+  border-color: rgba(var(--salmon-soft-rgb), 0.34);
+}
+
+:global(html[data-hero-ink='light']) .paymentOptionActive {
+  background: rgba(var(--salmon-rgb), 0.28);
+  border-color: var(--salmon-soft);
 }
 
 @media (max-width: 480px) {

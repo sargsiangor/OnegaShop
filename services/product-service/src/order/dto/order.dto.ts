@@ -3,6 +3,7 @@ import {
   ArrayMaxSize,
   ArrayMinSize,
   IsArray,
+  IsIn,
   IsInt,
   IsNotEmpty,
   IsOptional,
@@ -45,4 +46,8 @@ export class CreateOrderDto {
   @IsString()
   @MaxLength(300)
   deliveryAddress?: string;
+
+  @IsOptional()
+  @IsIn(['CARD', 'CASH_ON_DELIVERY'])
+  paymentMethod?: 'CARD' | 'CASH_ON_DELIVERY';
 }

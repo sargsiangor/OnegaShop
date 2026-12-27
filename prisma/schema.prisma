@@ -59,16 +59,50 @@ model Product {
   @@index([subcategory1])
 }
 
+enum PaymentMethod {
+  CARD
+  CASH_ON_DELIVERY
+}
+
+enum PaymentStatus {
+  PENDING
+  PAID
+  FAILED
+  REFUNDED
+}
+
 model Order {
-  id              String      @id @default(uuid())
+  id              String        @id @default(uuid())
   userId          String
-  user            User        @relation(fields: [userId], references: [id])
+  user            User          @relation(fields: [userId], references: [id])
   items           OrderItem[]
+  payments        Payment[]
   total           Decimal
   phone           String
   deliveryAddress String?
-  status          String      @default("PENDING") // PENDING, COMPLETED, CANCELED
-  createdAt       DateTime    @default(now())
+  status          String        @default("PENDING") // PENDING, CONFIRMED, APPLIED, CANCELED
+  paymentMethod   PaymentMethod @default(CASH_ON_DELIVERY)
+  paymentStatus   PaymentStatus @default(PENDING)
+  createdAt       DateTime      @default(now())
+
+  @@index([status, paymentMethod, createdAt])
+}
+
+model Payment {
+  id              String        @id @default(uuid())
+  orderId         String
+  order           Order         @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  provider        String        // e.g. "FASTBANK_VPOS" or "MOCK"
+  providerOrderId String?       @unique
+  amount          Decimal       // Amount in AMD
+  currency        String        @default("AMD")
+  status          PaymentStatus @default(PENDING)
+  rawResponse     Json?
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  @@index([orderId])
+  @@index([status, createdAt])
 }
 
 model OrderItem {

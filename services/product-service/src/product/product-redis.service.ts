@@ -58,4 +58,20 @@ export class ProductRedisService implements OnModuleInit, OnModuleDestroy {
     if (!keys.length) return 0;
     return this.client.pfcount(...keys);
   }
+
+  async setJson(key: string, value: unknown, ttlSeconds: number): Promise<void> {
+    if (!this.client) return;
+    await this.client.set(key, JSON.stringify(value), 'EX', ttlSeconds);
+  }
+
+  async getJson<T>(key: string): Promise<T | null> {
+    if (!this.client) return null;
+    const raw = await this.client.get(key);
+    if (!raw) return null;
+    try {
+      return JSON.parse(raw) as T;
+    } catch {
+      return null;
+    }
+  }
 }

@@ -7,6 +7,7 @@ import { BackupModule } from './backup/backup.module';
 import { CategoryModule } from './category/category.module';
 import { AnalyticsModule } from './analytics/analytics.module';
 import { DiscountModule } from './discount/discount.module';
+import { PaymentModule } from './payment/payment.module';
 import { PrismaService } from './prisma.service';
 
 @Module({
@@ -17,6 +18,7 @@ import { PrismaService } from './prisma.service';
     ProductModule,
     AdminModule,
     OrderModule,
+    PaymentModule,
     ArmsoftModule,
     BackupModule,
   ],

@@ -38,6 +38,8 @@ describe('OrderService stock reservation', () => {
         phone: '+37491000000',
         total: 24000,
         status: 'PENDING',
+        paymentMethod: 'CASH_ON_DELIVERY',
+        paymentStatus: 'PENDING',
       },
     });
     expect(order.id).toBe('ord-1');

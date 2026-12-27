@@ -114,6 +114,12 @@ export class AppModule implements NestModule {
         if (method === 'POST' && (rawPath === '/api/orders' || rawPath.startsWith('/api/orders/'))) {
           bucket = 'orders';
           limit = 10;
+        } else if (
+          method === 'POST' &&
+          (rawPath === '/api/payments' || rawPath.startsWith('/api/payments/'))
+        ) {
+          bucket = 'payments';
+          limit = 15;
         } else if (method === 'POST' && /^\/api\/products\/\d+\/request$/.test(rawPath)) {
           bucket = 'restock';
           limit = 10;
@@ -223,6 +229,18 @@ export class AppModule implements NestModule {
         }),
       )
       .forRoutes('/api/orders');
+
+    // Proxy payments to product-service (authenticated via AuthMiddleware + rate-limited)
+    consumer
+      .apply(
+        createProxyMiddleware({
+          target: process.env.PRODUCT_SERVICE_URL || 'http://product-service:3002',
+          changeOrigin: true,
+          xfwd: true,
+          pathRewrite: (path) => `/payments${path}`,
+        }),
+      )
+      .forRoutes('/api/payments');
 
     // Proxy admin routes to product-service
     consumer

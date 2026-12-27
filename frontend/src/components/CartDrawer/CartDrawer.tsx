@@ -16,6 +16,8 @@ import {
   MapPin,
   ArrowRight,
   Sparkles,
+  CreditCard,
+  Banknote,
 } from 'lucide-react';
 import styles from './CartDrawer.module.css';
 import { useLanguage } from '@/context/LanguageContext';
@@ -24,6 +26,7 @@ import { useAuth } from '@/context/AuthContext';
 import { translateCategory } from '@/utils/categoryTranslations';
 import { isMediaUrl, resolveMediaUrl } from '@/utils/mediaUrl';
 import { trackStoreEvent } from '@/utils/analytics';
+import PaymentBadges from '@/components/PaymentBadges/PaymentBadges';
 
 const getDiscountInfo = (priceRaw: unknown, discountRaw: unknown) => {
   const orig = Number(priceRaw ?? 0);
@@ -66,6 +69,7 @@ const CartDrawer = () => {
   const [phone, setPhone] = useState('');
   const [name, setName] = useState('');
   const [deliveryAddress, setDeliveryAddress] = useState('');
+  const [paymentMethod, setPaymentMethod] = useState<'CARD' | 'CASH_ON_DELIVERY'>('CARD');
   const [error, setError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
@@ -173,8 +177,15 @@ const CartDrawer = () => {
         emptyOrdersSub: 'Once you place an order, you can track its confirmation status here.',
         total: 'Total',
         savings: 'You save',
+        paymentMethodLabel: 'Payment Method',
+        payCard: 'Bank Card',
+        payCardSub: 'ArCa / Visa / Mastercard',
+        payCash: 'Cash on Delivery',
+        payCashSub: 'Pay in AMD upon receipt',
         checkout: 'Complete Order',
+        checkoutCard: 'Pay by Card',
         submitting: 'Submitting...',
+        redirectingBank: 'Redirecting to bank...',
         name: 'Full Name',
         namePlaceholder: 'Your name',
         phone: 'Phone Number',
@@ -187,8 +198,15 @@ const CartDrawer = () => {
         continue: 'Continue Shopping',
         loading: 'Loading your orders...',
         orderError: 'An error occurred while submitting your order.',
+        paymentInitError: 'Could not initialize card payment. Please try again.',
         statusPENDING: 'Pending',
+        statusCONFIRMED: 'Confirmed (Paid)',
         statusAPPLIED: 'Confirmed',
+        statusCANCELED: 'Canceled',
+        badgeCardPaid: 'Card · Paid',
+        badgeCardPending: 'Card · Unpaid',
+        badgeCardFailed: 'Card · Failed',
+        badgeCod: 'Cash on Delivery',
         orderLabel: 'Order',
       },
       ru: {
@@ -203,8 +221,15 @@ const CartDrawer = () => {
         emptyOrdersSub: 'После оформления заказа вы сможете отслеживать его статус здесь.',
         total: 'Итого',
         savings: 'Вы экономите',
+        paymentMethodLabel: 'Способ оплаты',
+        payCard: 'Банковской картой',
+        payCardSub: 'ArCa / Visa / Mastercard',
+        payCash: 'Наличными курьеру',
+        payCashSub: 'Оплата в AMD при получении',
         checkout: 'Оформить заказ',
+        checkoutCard: 'Оплатить картой',
         submitting: 'Отправка...',
+        redirectingBank: 'Переход в банк...',
         name: 'Полное имя',
         namePlaceholder: 'Ваше имя',
         phone: 'Номер телефона',
@@ -217,8 +242,15 @@ const CartDrawer = () => {
         continue: 'Продолжить покупки',
         loading: 'Загрузка заказов...',
         orderError: 'Произошла ошибка при оформлении заказа.',
+        paymentInitError: 'Не удалось перейти к оплате картой. Попробуйте ещё раз.',
         statusPENDING: 'В обработке',
+        statusCONFIRMED: 'Оплачен и подтверждён',
         statusAPPLIED: 'Подтверждён',
+        statusCANCELED: 'Отменён',
+        badgeCardPaid: 'Карта · Оплачено',
+        badgeCardPending: 'Карта · Ожидает',
+        badgeCardFailed: 'Карта · Отклонено',
+        badgeCod: 'Наличными',
         orderLabel: 'Заказ',
       },
       arm: {
@@ -233,8 +265,15 @@ const CartDrawer = () => {
         emptyOrdersSub: 'Պատվեր գրանցելուց հետո կարող եք հետևել կարգավիճակին այստեղ։',
         total: 'Ընդհանուր',
         savings: 'Խնայողություն',
+        paymentMethodLabel: 'Վճարման եղանակ',
+        payCard: 'Բանկային քարտով',
+        payCardSub: 'ArCa / Visa / Mastercard',
+        payCash: 'Կանխիկ առաքման պահին',
+        payCashSub: 'Վճարում դրամով՝ ստանալիս',
         checkout: 'Հաստատել պատվերը',
+        checkoutCard: 'Վճարել քարտով',
         submitting: 'Ուղարկվում է...',
+        redirectingBank: 'Անցում բանկի էջ...',
         name: 'Անուն Ազգանուն',
         namePlaceholder: 'Ձեր անունը',
         phone: 'Հեռախոսահամար',
@@ -247,8 +286,15 @@ const CartDrawer = () => {
         continue: 'Շարունակել գնումները',
         loading: 'Բեռնվում է...',
         orderError: 'Պատվերը գրանցելիս սխալ է տեղի ունեցել։',
+        paymentInitError: 'Չհաջողվեց սկսել քարտային վճարումը։ Խնդրում ենք փորձել կրկին։',
         statusPENDING: 'Սպասման մեջ',
+        statusCONFIRMED: 'Հաստատված (Վճարված)',
         statusAPPLIED: 'Հաստատված',
+        statusCANCELED: 'Չեղարկված',
+        badgeCardPaid: 'Քարտ · Վճարված',
+        badgeCardPending: 'Քարտ · Սպասման մեջ',
+        badgeCardFailed: 'Քարտ · Չվճարված',
+        badgeCod: 'Կանխիկ առաքում',
         orderLabel: 'Պատվեր',
       },
     };
@@ -288,29 +334,54 @@ const CartDrawer = () => {
     setIsSubmitting(true);
 
     try {
+      const apiBase = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3000';
       const items = cartItems.map((item) => ({
         productId: item.product.id,
         quantity: item.quantity,
       }));
 
-      const res = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3000'}/api/orders`,
-        {
+      const res = await fetch(`${apiBase}/api/orders`, {
+        method: 'POST',
+        credentials: 'include',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          items,
+          phone: phone.trim(),
+          paymentMethod,
+          ...(deliveryAddress.trim() ? { deliveryAddress: deliveryAddress.trim() } : {}),
+        }),
+      });
+
+      if (!res.ok) {
+        throw new Error('Failed to submit order');
+      }
+
+      const createdOrder = await res.json();
+
+      if (paymentMethod === 'CARD') {
+        const initRes = await fetch(`${apiBase}/api/payments/init`, {
           method: 'POST',
           credentials: 'include',
           headers: {
             'Content-Type': 'application/json',
           },
           body: JSON.stringify({
-            items,
-            phone: phone.trim(),
-            ...(deliveryAddress.trim() ? { deliveryAddress: deliveryAddress.trim() } : {}),
+            orderId: createdOrder.id,
+            lang: lang === 'en' || lang === 'ru' || lang === 'arm' ? lang : 'arm',
           }),
-        },
-      );
+        });
 
-      if (!res.ok) {
-        throw new Error('Failed to submit order');
+        const initData = await initRes.json().catch(() => ({}));
+        if (!initRes.ok || !initData?.paymentUrl) {
+          throw new Error(initData?.message || 'PAYMENT_INIT_FAILED');
+        }
+
+        // Keep cart until /checkout/result confirms PAID so user can retry on cancel/fail
+        closeCartDrawer();
+        window.location.href = initData.paymentUrl;
+        return;
       }
 
       setIsSuccess(true);
@@ -318,9 +389,13 @@ const CartDrawer = () => {
       setPhone(userPhone || '');
       setName(userName || '');
       setDeliveryAddress(savedProfileLocation);
-    } catch (err) {
+    } catch (err: any) {
       console.error(err);
-      setError(getTranslation('orderError'));
+      setError(
+        err?.message === 'PAYMENT_INIT_FAILED'
+          ? getTranslation('paymentInitError')
+          : getTranslation('orderError'),
+      );
     } finally {
       setIsSubmitting(false);
     }
@@ -601,16 +676,44 @@ const CartDrawer = () => {
                         </div>
                         <span
                           className={`${styles.orderStatus} ${
-                            order.status === 'APPLIED'
+                            order.status === 'APPLIED' || order.status === 'CONFIRMED'
                               ? styles.statusAPPLIED
-                              : styles.statusPENDING
+                              : order.status === 'CANCELED'
+                                ? styles.statusCANCELED
+                                : styles.statusPENDING
                           }`}
                         >
-                          {order.status === 'APPLIED'
-                            ? getTranslation('statusAPPLIED')
-                            : getTranslation('statusPENDING')}
+                          {order.status === 'CONFIRMED'
+                            ? getTranslation('statusCONFIRMED')
+                            : order.status === 'APPLIED'
+                              ? getTranslation('statusAPPLIED')
+                              : order.status === 'CANCELED'
+                                ? getTranslation('statusCANCELED')
+                                : getTranslation('statusPENDING')}
                         </span>
                       </div>
+
+                      {order.paymentMethod && (
+                        <div className={styles.orderPaymentRow}>
+                          <span className={styles.orderPaymentBadge}>
+                            {order.paymentMethod === 'CARD' ? (
+                              <>
+                                <CreditCard size={12} />
+                                {order.paymentStatus === 'PAID'
+                                  ? getTranslation('badgeCardPaid')
+                                  : order.paymentStatus === 'FAILED'
+                                    ? getTranslation('badgeCardFailed')
+                                    : getTranslation('badgeCardPending')}
+                              </>
+                            ) : (
+                              <>
+                                <Banknote size={12} />
+                                {getTranslation('badgeCod')}
+                              </>
+                            )}
+                          </span>
+                        </div>
+                      )}
 
                       <div className={styles.orderItemsList}>
                         {(order.items || []).map((item: any) => (
@@ -711,6 +814,55 @@ const CartDrawer = () => {
                   </div>
                 </div>
 
+                {/* Payment Method Selector */}
+                <div className={styles.paymentMethodGroup}>
+                  <label className={styles.paymentMethodLabel}>
+                    {getTranslation('paymentMethodLabel')}
+                  </label>
+                  <div className={styles.paymentOptions} role="radiogroup">
+                    <button
+                      type="button"
+                      role="radio"
+                      aria-checked={paymentMethod === 'CARD'}
+                      className={`${styles.paymentOptionBtn} ${
+                        paymentMethod === 'CARD' ? styles.paymentOptionActive : ''
+                      }`}
+                      onClick={() => setPaymentMethod('CARD')}
+                    >
+                      <span className={styles.paymentOptionTop}>
+                        <CreditCard size={15} />
+                        <strong>{getTranslation('payCard')}</strong>
+                      </span>
+                      <span className={styles.paymentOptionSub}>
+                        {getTranslation('payCardSub')}
+                      </span>
+                    </button>
+
+                    <button
+                      type="button"
+                      role="radio"
+                      aria-checked={paymentMethod === 'CASH_ON_DELIVERY'}
+                      className={`${styles.paymentOptionBtn} ${
+                        paymentMethod === 'CASH_ON_DELIVERY' ? styles.paymentOptionActive : ''
+                      }`}
+                      onClick={() => setPaymentMethod('CASH_ON_DELIVERY')}
+                    >
+                      <span className={styles.paymentOptionTop}>
+                        <Banknote size={15} />
+                        <strong>{getTranslation('payCash')}</strong>
+                      </span>
+                      <span className={styles.paymentOptionSub}>
+                        {getTranslation('payCashSub')}
+                      </span>
+                    </button>
+                  </div>
+                  {paymentMethod === 'CARD' && (
+                    <div className={styles.checkoutBadgesRow}>
+                      <PaymentBadges compact />
+                    </div>
+                  )}
+                </div>
+
                 {error && <span className={styles.errorText}>{error}</span>}
 
                 <motion.button
@@ -720,7 +872,13 @@ const CartDrawer = () => {
                   whileTap={!isSubmitting ? { scale: 0.985 } : undefined}
                 >
                   <span>
-                    {isSubmitting ? getTranslation('submitting') : getTranslation('checkout')}
+                    {isSubmitting
+                      ? paymentMethod === 'CARD'
+                        ? getTranslation('redirectingBank')
+                        : getTranslation('submitting')
+                      : paymentMethod === 'CARD'
+                        ? getTranslation('checkoutCard')
+                        : getTranslation('checkout')}
                   </span>
                   {!isSubmitting && <ArrowRight size={17} />}
                 </motion.button>

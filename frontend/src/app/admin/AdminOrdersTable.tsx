@@ -35,7 +35,9 @@ interface OrderItem {
 
 interface Order {
   id: string;
-  status: 'PENDING' | 'APPLIED' | 'CANCELED' | string;
+  status: 'PENDING' | 'CONFIRMED' | 'APPLIED' | 'CANCELED' | string;
+  paymentMethod?: 'CARD' | 'CASH_ON_DELIVERY' | string;
+  paymentStatus?: 'PENDING' | 'PAID' | 'FAILED' | 'REFUNDED' | string;
   total: number;
   totalPrice?: number;
   deliveryAddress?: string | null;
@@ -160,7 +162,7 @@ export default function AdminOrdersTable({
     return {
       ALL: orders.length,
       PENDING: orders.filter((o) => o.status === 'PENDING').length,
-      APPLIED: orders.filter((o) => o.status === 'APPLIED').length,
+      APPLIED: orders.filter((o) => o.status === 'APPLIED' || o.status === 'CONFIRMED').length,
       CANCELED: orders.filter((o) => o.status === 'CANCELED').length,
     };
   }, [orders]);
@@ -168,7 +170,13 @@ export default function AdminOrdersTable({
   const filteredOrders = useMemo(() => {
     const term = searchTerm.trim().toLowerCase();
     return orders.filter((order) => {
-      if (statusFilter !== 'ALL' && order.status !== statusFilter) return false;
+      if (statusFilter !== 'ALL') {
+        if (statusFilter === 'APPLIED') {
+          if (order.status !== 'APPLIED' && order.status !== 'CONFIRMED') return false;
+        } else if (order.status !== statusFilter) {
+          return false;
+        }
+      }
       if (term) {
         const rawPhone = order.phone || order.phoneNumber || '';
         const matchesId = order.id.toLowerCase().includes(term);
@@ -183,6 +191,7 @@ export default function AdminOrdersTable({
 
   const getStatusLabel = (status: string) => {
     if (status === 'PENDING') return t('filterPending');
+    if (status === 'CONFIRMED') return `${t('filterApplied')} (PAID)`;
     if (status === 'APPLIED') return t('filterApplied');
     if (status === 'CANCELED') return t('filterCanceled');
     return status;
@@ -190,7 +199,7 @@ export default function AdminOrdersTable({
 
   const getBadgeClass = (status: string) => {
     if (status === 'PENDING') return styles.badgePending;
-    if (status === 'APPLIED') return styles.badgeApplied;
+    if (status === 'APPLIED' || status === 'CONFIRMED') return styles.badgeApplied;
     return styles.badgeCanceled;
   };
 
@@ -356,6 +365,16 @@ export default function AdminOrdersTable({
                         <span className={`${styles.badge} ${getBadgeClass(order.status)}`}>
                           {getStatusLabel(order.status)}
                         </span>
+                        {order.paymentMethod && (
+                          <span
+                            className={styles.productMetaSub}
+                            style={{ display: 'block', marginTop: '0.22rem' }}
+                          >
+                            {order.paymentMethod === 'CARD'
+                              ? `CARD · ${order.paymentStatus || 'PENDING'}`
+                              : 'COD'}
+                          </span>
+                        )}
                       </td>
                       <td>
                         {order.status === 'PENDING' ? (

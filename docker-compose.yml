@@ -136,6 +136,12 @@ services:
       # Managed PostgreSQL backups (shared with onegashop-backup container)
       BACKUP_DIR: "/backup"
       BACKUP_MAX_KEEP: ${BACKUP_MAX_KEEP:-100}
+      # Payment Gateway / Fast Bank vPOS (strictly scoped to product-service)
+      PAYMENT_PROVIDER: ${PAYMENT_PROVIDER:-mock}
+      PAYMENT_RETURN_URL: ${PAYMENT_RETURN_URL:-http://localhost:3005/checkout/result}
+      FASTBANK_API_URL: ${FASTBANK_API_URL:-}
+      FASTBANK_USERNAME: ${FASTBANK_USERNAME:-}
+      FASTBANK_PASSWORD: ${FASTBANK_PASSWORD:-}
     depends_on:
       postgres:
         condition: service_healthy

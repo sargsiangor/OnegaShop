@@ -587,6 +587,19 @@ export class AdminService {
             name: true,
           },
         },
+        payments: {
+          select: {
+            id: true,
+            provider: true,
+            providerOrderId: true,
+            status: true,
+            amount: true,
+            currency: true,
+            createdAt: true,
+          },
+          orderBy: { createdAt: 'desc' },
+          take: 1,
+        },
         items: {
           include: {
             product: {
