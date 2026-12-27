@@ -33,9 +33,9 @@ import styles from './profile.module.css';
 const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3000';
 
 const QUICK_CITIES: Record<'en' | 'ru' | 'arm', string[]> = {
-  en: ['Yerevan', 'Gyumri', 'Vanadzor', 'Abovyan', 'Ejmiatsin'],
-  ru: ['Ереван', 'Гюмри', 'Ванадзор', 'Абовян', 'Эчмиадзин'],
-  arm: ['Երևան', 'Գյումրի', 'Վանաձոր', 'Աբովյան', 'Էջմիածին'],
+  en: ['Yerevan', 'Kajaran', 'Kapan', 'Meghri', 'Goris', 'Sisian', 'Gyumri'],
+  ru: ['Ереван', 'Каджаран', 'Капан', 'Мегри', 'Горис', 'Сисиан', 'Гюмри'],
+  arm: ['Երևան', 'Քաջարան', 'Կապան', 'Մեղրի', 'Գորիս', 'Սիսիան', 'Գյումրի'],
 };
 
 const COPY = {
