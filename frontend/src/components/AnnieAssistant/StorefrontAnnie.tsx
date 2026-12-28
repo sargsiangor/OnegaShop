@@ -51,6 +51,7 @@ interface ChatMessage {
 
 const COPY = {
   en: {
+    displayName: 'Annie',
     pillGreeting: "Hi! I'm Annie ✨ Need beauty help?",
     badge: 'Beauty Advisor',
     subtitle: 'Your personal cosmetics & fragrance assistant',
@@ -72,6 +73,7 @@ const COPY = {
     errorMsg: 'Sorry, I had trouble answering just now. Please try again in a moment!',
   },
   ru: {
+    displayName: 'Annie',
     pillGreeting: 'Привет! Я Энни ✨ Помочь с выбором?',
     badge: 'Бьюти-консультант',
     subtitle: 'Ваш персональный помощник по косметике и парфюмерии',
@@ -93,12 +95,13 @@ const COPY = {
     errorMsg: 'Извините, произошла временная ошибка. Попробуйте отправить сообщение ещё раз!',
   },
   arm: {
-    pillGreeting: 'Բարև, ես Էնին եմ ✨ Օգնե՞մ ընտրել',
+    displayName: 'Անի',
+    pillGreeting: 'Բարև, ես Անին եմ ✨ Օգնե՞մ ընտրել',
     badge: 'Գեղեցկության խորհրդատու',
     subtitle: 'Ձեր անձնական կոսմետիկայի և օծանելիքի օգնականը',
     welcome:
-      'Բարև Ձեզ։ Ես **Էնին** եմ՝ OnegaShop-ի ձեր գեղեցկության խորհրդատուն ✨ Հարցրեք ինձ օծանելիքների, մաշկի խնամքի, դիմահարդարման, բաղադրության, նվերների կամ զեղչերի մասին՝ սիրով կօգնեմ ընտրել լավագույնը։',
-    placeholder: 'Հարցրեք Էնիին ապրանքների, բույրերի կամ խնամքի մասին...',
+      'Բարև Ձեզ։ Ես **Անին** եմ՝ OnegaShop-ի ձեր գեղեցկության խորհրդատուն ✨ Հարցրեք ինձ օծանելիքների, մաշկի խնամքի, դիմահարդարման, բաղադրության, նվերների կամ զեղչերի մասին՝ սիրով կօգնեմ ընտրել լավագույնը։',
+    placeholder: 'Հարցրեք Անիին ապրանքների, բույրերի կամ խնամքի մասին...',
     starters: [
       'Ի՞նչ զեղչեր կան այսօր',
       'Նվեր օծանելիք մինչև 20,000 դրամ',
@@ -421,20 +424,28 @@ export default function StorefrontAnnie() {
               )}
             </AnimatePresence>
 
-            <button
-              type="button"
-              className={styles.circleLauncher}
-              onClick={() => {
-                setShowGreetingPill(false);
-                setIsOpen(true);
-              }}
-              aria-label="Open Annie beauty assistant"
-              title="Annie — OnegaShop Beauty Advisor"
-            >
+            <div className={styles.orbWrap}>
+              <span className={styles.orbHalo} aria-hidden="true" />
               <span className={styles.onlineDot} aria-hidden="true" />
-              <Sparkles size={22} />
-              <span className={styles.launcherNameTag}>Annie</span>
-            </button>
+              <button
+                type="button"
+                className={styles.circleLauncher}
+                onClick={() => {
+                  setShowGreetingPill(false);
+                  setIsOpen(true);
+                }}
+                aria-label="Open Annie beauty assistant"
+                title={`${t.displayName} — OnegaShop`}
+              >
+                <span className={styles.orbPlasma} aria-hidden="true" />
+                <span className={styles.orbPlasmaWave} aria-hidden="true" />
+                <span className={styles.orbCore} aria-hidden="true" />
+                <span className={styles.orbForeground}>
+                  <Sparkles size={20} className={styles.orbIcon} />
+                  <span className={styles.launcherNameTag}>{t.displayName}</span>
+                </span>
+              </button>
+            </div>
           </motion.div>
         )}
       </AnimatePresence>
@@ -470,7 +481,7 @@ export default function StorefrontAnnie() {
                 </span>
                 <div className={styles.headerText}>
                   <div className={styles.headerTitleRow}>
-                    <span className={styles.agentName}>Annie</span>
+                    <span className={styles.agentName}>{t.displayName}</span>
                     <span className={styles.modeBadge}>{t.badge}</span>
                   </div>
                   <span className={styles.agentSub}>{t.subtitle}</span>

@@ -109,67 +109,204 @@
   color: #ffffff;
 }
 
+/* Living Gemini / Voice-Mode Flowing AI Aurora Orb */
+.orbWrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.orbHalo {
+  position: absolute;
+  inset: -6px;
+  border-radius: 50%;
+  background: conic-gradient(
+    from 0deg,
+    rgba(var(--salmon-rgb), 0.72),
+    rgba(167, 139, 250, 0.65),
+    rgba(56, 189, 248, 0.65),
+    rgba(244, 114, 182, 0.7),
+    rgba(251, 191, 36, 0.55),
+    rgba(var(--salmon-rgb), 0.72)
+  );
+  filter: blur(11px);
+  opacity: 0.62;
+  pointer-events: none;
+  animation: annieOrbSpin 7s linear infinite, annieHaloBreath 4s ease-in-out infinite alternate;
+  will-change: transform, opacity;
+}
+
 .circleLauncher {
   position: relative;
-  width: 60px;
-  height: 60px;
+  width: 64px;
+  height: 64px;
   border-radius: 50%;
-  border: 1.5px solid rgba(var(--salmon-rgb), 0.56);
+  border: 1.5px solid rgba(255, 255, 255, 0.72);
+  padding: 0;
+  background: transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  overflow: hidden;
+  box-shadow:
+    0 14px 32px -6px rgba(24, 16, 28, 0.28),
+    0 0 22px rgba(var(--salmon-rgb), 0.34),
+    inset 0 1px 2px rgba(255, 255, 255, 0.85);
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease;
+}
+
+.circleLauncher:hover {
+  transform: translateY(-3px) scale(1.06);
+  box-shadow:
+    0 18px 40px -6px rgba(24, 16, 28, 0.34),
+    0 0 34px rgba(var(--salmon-rgb), 0.48),
+    inset 0 1px 2px rgba(255, 255, 255, 0.95);
+}
+
+/* Flowing multi-color plasma swirl */
+.orbPlasma {
+  position: absolute;
+  inset: -45%;
+  border-radius: 50%;
   background:
-    linear-gradient(
-      145deg,
-      rgba(var(--salmon-rgb), 0.22) 0%,
-      rgba(var(--salmon-deep-rgb, var(--salmon-rgb)), 0.14) 100%
-    ),
-    linear-gradient(145deg, rgba(255, 255, 255, 0.86) 0%, rgba(255, 250, 247, 0.72) 100%);
-  backdrop-filter: blur(22px) saturate(185%);
-  -webkit-backdrop-filter: blur(22px) saturate(185%);
-  color: var(--salmon-deep);
+    conic-gradient(
+      from 0deg,
+      var(--salmon) 0deg,
+      #f472b6 62deg,
+      #a78bfa 128deg,
+      #38bdf8 198deg,
+      #5eead4 252deg,
+      var(--salmon-soft) 310deg,
+      var(--salmon) 360deg
+    );
+  animation: annieOrbSpin 5.5s linear infinite;
+  will-change: transform;
+  pointer-events: none;
+}
+
+/* Secondary drifting luminous wave for organic voice-orb motion */
+.orbPlasmaWave {
+  position: absolute;
+  inset: -35%;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 28% 28%, rgba(255, 255, 255, 0.82) 0%, transparent 46%),
+    radial-gradient(circle at 76% 72%, rgba(56, 189, 248, 0.72) 0%, transparent 50%),
+    radial-gradient(circle at 25% 78%, rgba(192, 132, 252, 0.68) 0%, transparent 52%);
+  mix-blend-mode: screen;
+  animation: annieOrbDrift 6.5s ease-in-out infinite alternate;
+  will-change: transform;
+  pointer-events: none;
+}
+
+/* Translucent frosted center core: lets aurora glow softly while guaranteeing crisp readability */
+.orbCore {
+  position: absolute;
+  inset: 4.5px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 32% 28%,
+    rgba(255, 253, 251, 0.86) 0%,
+    rgba(255, 248, 252, 0.74) 58%,
+    rgba(255, 244, 248, 0.62) 100%
+  );
+  backdrop-filter: blur(8px) saturate(150%);
+  -webkit-backdrop-filter: blur(8px) saturate(150%);
+  box-shadow:
+    inset 0 1px 2px rgba(255, 255, 255, 0.94),
+    inset 0 -2px 6px rgba(var(--salmon-rgb), 0.22);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.orbForeground {
+  position: relative;
+  z-index: 2;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 0.08rem;
-  cursor: pointer;
-  box-shadow:
-    0 14px 34px -6px rgba(34, 24, 21, 0.22),
-    0 0 24px rgba(var(--salmon-rgb), 0.28),
-    inset 0 1px 1px rgba(255, 255, 255, 0.94);
-  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.24s ease, border-color 0.24s ease;
+  gap: 0.1rem;
+  color: #1c1412;
+  pointer-events: none;
 }
 
-.circleLauncher:hover {
-  transform: translateY(-3px) scale(1.04);
-  border-color: var(--salmon);
-  box-shadow:
-    0 18px 40px -6px rgba(34, 24, 21, 0.26),
-    0 0 32px rgba(var(--salmon-rgb), 0.42),
-    inset 0 1px 1px rgba(255, 255, 255, 0.98);
+.orbIcon {
+  color: var(--salmon-deep);
+  filter: drop-shadow(0 1px 3px rgba(255, 255, 255, 0.9));
 }
 
 .launcherNameTag {
-  font-size: 0.62rem;
+  font-size: 0.66rem;
   font-weight: 800;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.03em;
   line-height: 1;
-  color: #1c1412;
+  color: #1a1110;
+  text-shadow:
+    0 1px 6px rgba(255, 255, 255, 0.96),
+    0 0 10px rgba(255, 255, 255, 0.85);
 }
 
 .onlineDot {
   position: absolute;
-  top: 4px;
-  right: 4px;
-  width: 11px;
-  height: 11px;
+  top: 2px;
+  right: 2px;
+  z-index: 4;
+  width: 12px;
+  height: 12px;
   border-radius: 50%;
   background: #22a05b;
   border: 2px solid #ffffff;
-  box-shadow: 0 0 8px rgba(34, 160, 91, 0.65);
+  box-shadow: 0 0 8px rgba(34, 160, 91, 0.75);
+  pointer-events: none;
 }
 
 .adminDot {
   background: var(--salmon);
-  box-shadow: 0 0 8px rgba(var(--salmon-rgb), 0.65);
+  box-shadow: 0 0 8px rgba(var(--salmon-rgb), 0.75);
+}
+
+@keyframes annieOrbSpin {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes annieOrbDrift {
+  0% {
+    transform: translate(-6%, -4%) rotate(0deg) scale(1);
+  }
+  50% {
+    transform: translate(5%, 6%) rotate(110deg) scale(1.08);
+  }
+  100% {
+    transform: translate(7%, -5%) rotate(220deg) scale(0.98);
+  }
+}
+
+@keyframes annieHaloBreath {
+  0% {
+    opacity: 0.48;
+    transform: scale(0.96);
+  }
+  100% {
+    opacity: 0.76;
+    transform: scale(1.05);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .orbHalo,
+  .orbPlasma,
+  .orbPlasmaWave,
+  .avatarCircle::before {
+    animation: none;
+  }
 }
 
 /* Chat Window Panel */
@@ -230,16 +367,41 @@
 }
 
 .avatarCircle {
+  position: relative;
   width: 40px;
   height: 40px;
   border-radius: 50%;
-  background: linear-gradient(135deg, var(--salmon) 0%, var(--salmon-deep) 100%);
+  overflow: hidden;
   color: #ffffff;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  box-shadow: 0 6px 16px rgba(var(--salmon-rgb), 0.34);
+  box-shadow:
+    0 6px 18px rgba(var(--salmon-rgb), 0.36),
+    0 0 14px rgba(167, 139, 250, 0.28);
+}
+
+.avatarCircle::before {
+  content: '';
+  position: absolute;
+  inset: -40%;
+  background: conic-gradient(
+    from 0deg,
+    var(--salmon) 0deg,
+    #f472b6 75deg,
+    #a78bfa 155deg,
+    #38bdf8 230deg,
+    var(--salmon-deep) 310deg,
+    var(--salmon) 360deg
+  );
+  animation: annieOrbSpin 6s linear infinite;
+}
+
+.avatarCircle svg {
+  position: relative;
+  z-index: 1;
+  filter: drop-shadow(0 1px 4px rgba(20, 12, 24, 0.45));
 }
 
 .headerText {
@@ -884,20 +1046,26 @@
 }
 
 /* Dark Hero Ink Adaptation on / */
-:global(html[data-hero-ink='light']) .circleLauncher {
-  background:
-    linear-gradient(
-      145deg,
-      rgba(var(--salmon-rgb), 0.32) 0%,
-      rgba(var(--salmon-deep-rgb, var(--salmon-rgb)), 0.2) 100%
-    ),
-    rgba(22, 18, 19, 0.58);
-  border-color: rgba(var(--salmon-soft-rgb), 0.62);
+:global(html[data-hero-ink='light']) .orbCore {
+  background: radial-gradient(
+    circle at 32% 28%,
+    rgba(28, 20, 32, 0.78) 0%,
+    rgba(20, 15, 24, 0.84) 70%,
+    rgba(16, 12, 20, 0.88) 100%
+  );
+  box-shadow:
+    inset 0 1px 2px rgba(255, 255, 255, 0.35),
+    inset 0 -2px 6px rgba(var(--salmon-soft-rgb), 0.24);
+}
+
+:global(html[data-hero-ink='light']) .orbIcon {
   color: #fffdfb;
+  filter: drop-shadow(0 1px 4px rgba(0, 0, 0, 0.55));
 }
 
 :global(html[data-hero-ink='light']) .launcherNameTag {
   color: #fffdfb;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.72);
 }
 
 :global(html[data-hero-ink='light']) .greetingBubble {
@@ -947,16 +1115,24 @@
   }
 
   .circleLauncher {
-    width: 54px;
-    height: 54px;
+    width: 58px;
+    height: 58px;
+  }
+
+  .orbCore {
+    inset: 4px;
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
-    background:
-      linear-gradient(
-        145deg,
-        rgba(var(--salmon-rgb), 0.2) 0%,
-        rgba(255, 252, 250, 0.96) 100%
-      );
+    background: radial-gradient(
+      circle at 32% 28%,
+      rgba(255, 253, 251, 0.9) 0%,
+      rgba(255, 248, 252, 0.82) 100%
+    );
+  }
+
+  .orbHalo {
+    inset: -4px;
+    filter: blur(8px);
   }
 
   .mobileBackdrop {

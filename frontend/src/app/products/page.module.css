@@ -490,8 +490,8 @@
 /* Floating Back-to-Top Glass Button — positioned cleanly beside Annie without colliding */
 .scrollTopBtn {
   position: fixed;
-  right: 94px;
-  bottom: calc(30px + env(safe-area-inset-bottom, 0px));
+  right: 98px;
+  bottom: calc(32px + env(safe-area-inset-bottom, 0px));
   z-index: 950;
   width: 44px;
   height: 44px;
@@ -762,8 +762,8 @@
   }
 
   .scrollTopBtn {
-    right: 78px;
-    bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+    right: 84px;
+    bottom: calc(22px + env(safe-area-inset-bottom, 0px));
     width: 42px;
     height: 42px;
     backdrop-filter: none;

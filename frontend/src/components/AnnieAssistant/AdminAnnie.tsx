@@ -49,6 +49,7 @@ interface AdminChatMessage {
 
 const COPY = {
   en: {
+    displayName: 'Annie',
     badge: 'Admin Ops',
     subtitle: '2-tier protected catalog, analytics, sync & backup co-pilot',
     welcome:
@@ -75,6 +76,7 @@ const COPY = {
     errorMsg: 'Could not reach Admin Annie right now. Please try again.',
   },
   ru: {
+    displayName: 'Annie',
     badge: 'Admin Ops',
     subtitle: 'Защищённый 2-уровневый ассистент каталога, аналитики и бэкапов',
     welcome:
@@ -101,11 +103,12 @@ const COPY = {
     errorMsg: 'Не удалось связаться с Admin Annie. Попробуйте ещё раз.',
   },
   arm: {
+    displayName: 'Անի',
     badge: 'Admin Ops',
     subtitle: '2-մակարդակ պաշտպանությամբ կառավարման օգնական',
     welcome:
-      'Բարև Ձեզ։ Ես **Էնին (Admin Ops)** եմ 🛡️ Կարող եմ վերլուծել վիճակագրությունը, ստուգել ArmSoft համաժամեցումն ու պահուստային պատճենները, կառավարել ապրանքները, զեղչերը, կատեգորիաները, հավաքածուները և գրել եռալեզու (EN/RU/ARM) նկարագրություններ ու բլոգեր։ Ցանկացած փոփոխություն կատարվում է միայն ձեր հաստատումից հետո, իսկ բարձր ռիսկի գործողությունների համար պահանջվում է գաղտնաբառ/PIN։',
-    placeholder: 'Գրեք Էնիին՝ վիճակագրություն, ապրանքներ, բեքափ, ArmSoft...',
+      'Բարև Ձեզ։ Ես **Անին (Admin Ops)** եմ 🛡️ Կարող եմ վերլուծել վիճակագրությունը, ստուգել ArmSoft համաժամեցումն ու պահուստային պատճենները, կառավարել ապրանքները, զեղչերը, կատեգորիաները, հավաքածուները և գրել եռալեզու (EN/RU/ARM) նկարագրություններ ու բլոգեր։ Ցանկացած փոփոխություն կատարվում է միայն ձեր հաստատումից հետո, իսկ բարձր ռիսկի գործողությունների համար պահանջվում է գաղտնաբառ/PIN։',
+    placeholder: 'Գրեք Անիին՝ վիճակագրություն, ապրանքներ, բեքափ, ArmSoft...',
     starters: [
       'Ամփոփել վերջին 7 օրվա վիճակագրությունը',
       'Ցույց տալ վերջացող և սպառված ապրանքները',
@@ -124,7 +127,7 @@ const COPY = {
     pinPlaceholder: '••••••••',
     pinRequiredErr: 'Խնդրում ենք մուտքագրել PIN-ը կամ գաղտնաբառը։',
     resetTitle: 'Մաքրել չատը',
-    errorMsg: 'Չհաջողվեց կապվել Admin Annie-ի հետ։ Փորձեք կրկին։',
+    errorMsg: 'Չհաջողվեց կապվել Admin Անիի հետ։ Փորձեք կրկին։',
   },
 } as const;
 
@@ -364,17 +367,25 @@ export default function AdminAnnie({
             exit={{ opacity: 0, scale: 0.85, y: 12 }}
             transition={{ duration: 0.24 }}
           >
-            <button
-              type="button"
-              className={styles.circleLauncher}
-              onClick={() => setIsOpen(true)}
-              aria-label="Open Admin Annie assistant"
-              title="Annie · Admin Ops"
-            >
+            <div className={styles.orbWrap}>
+              <span className={styles.orbHalo} aria-hidden="true" />
               <span className={`${styles.onlineDot} ${styles.adminDot}`} aria-hidden="true" />
-              <ShieldCheck size={22} />
-              <span className={styles.launcherNameTag}>Annie</span>
-            </button>
+              <button
+                type="button"
+                className={styles.circleLauncher}
+                onClick={() => setIsOpen(true)}
+                aria-label="Open Admin Annie assistant"
+                title={`${t.displayName} · Admin Ops`}
+              >
+                <span className={styles.orbPlasma} aria-hidden="true" />
+                <span className={styles.orbPlasmaWave} aria-hidden="true" />
+                <span className={styles.orbCore} aria-hidden="true" />
+                <span className={styles.orbForeground}>
+                  <ShieldCheck size={20} className={styles.orbIcon} />
+                  <span className={styles.launcherNameTag}>{t.displayName}</span>
+                </span>
+              </button>
+            </div>
           </motion.div>
         )}
       </AnimatePresence>
@@ -410,7 +421,7 @@ export default function AdminAnnie({
                 </span>
                 <div className={styles.headerText}>
                   <div className={styles.headerTitleRow}>
-                    <span className={styles.agentName}>Annie</span>
+                    <span className={styles.agentName}>{t.displayName}</span>
                     <span className={styles.modeBadge}>{t.badge}</span>
                   </div>
                   <span className={styles.agentSub}>{t.subtitle}</span>
