@@ -19,6 +19,7 @@ import { Product } from '@/data/mockProducts';
 import { isMediaUrl, resolveMediaUrl } from '@/utils/mediaUrl';
 import ProductDetailsModal from '@/components/ProductDetailsModal/ProductDetailsModal';
 import AnnieMessageText from './AnnieMessageText';
+import { useTypewriterPlaceholder } from './useTypewriterPlaceholder';
 import styles from './AnnieAssistant.module.css';
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3000';
@@ -53,11 +54,15 @@ const COPY = {
   en: {
     displayName: 'Annie',
     pillGreeting: "Hi! I'm Annie ✨ Need beauty help?",
-    badge: 'Beauty Advisor',
-    subtitle: 'Your personal cosmetics & fragrance assistant',
+    badge: 'Assistant',
     welcome:
       "Hello! I'm **Annie**, your personal OnegaShop beauty consultant ✨ Ask me about perfumes, skincare, makeup, ingredients, gift ideas, or today's discounts — I'll be happy to help!",
-    placeholder: 'Ask Annie about products, scents, or skincare...',
+    typingPrompts: [
+      "What's on sale today?",
+      'Gift perfume under 20,000 AMD',
+      'Skincare for dry skin',
+      'Best sweet evening perfume',
+    ],
     starters: [
       "What's on sale today?",
       'Gift perfume under 20,000 AMD',
@@ -75,11 +80,15 @@ const COPY = {
   ru: {
     displayName: 'Annie',
     pillGreeting: 'Привет! Я Энни ✨ Помочь с выбором?',
-    badge: 'Бьюти-консультант',
-    subtitle: 'Ваш персональный помощник по косметике и парфюмерии',
+    badge: 'Ассистент',
     welcome:
       'Привет! Я **Энни**, ваш бьюти-консультант OnegaShop ✨ Спросите меня о парфюмерии, уходе, макияже, составе, подарках или скидках — с радостью помогу подобрать идеальный вариант!',
-    placeholder: 'Спросите Энни о товарах, ароматах или уходе...',
+    typingPrompts: [
+      'Какие скидки есть сегодня?',
+      'Парфюм в подарок до 20 000 AMD',
+      'Уход для сухой кожи',
+      'Стойкий вечерний аромат',
+    ],
     starters: [
       'Какие сейчас есть скидки?',
       'Подарок-парфюм до 20 000 AMD',
@@ -97,11 +106,15 @@ const COPY = {
   arm: {
     displayName: 'Անի',
     pillGreeting: 'Բարև, ես Անին եմ ✨ Օգնե՞մ ընտրել',
-    badge: 'Գեղեցկության խորհրդատու',
-    subtitle: 'Ձեր անձնական կոսմետիկայի և օծանելիքի օգնականը',
+    badge: 'Խորհրդատու',
     welcome:
       'Բարև Ձեզ։ Ես **Անին** եմ՝ OnegaShop-ի ձեր գեղեցկության խորհրդատուն ✨ Հարցրեք ինձ օծանելիքների, մաշկի խնամքի, դիմահարդարման, բաղադրության, նվերների կամ զեղչերի մասին՝ սիրով կօգնեմ ընտրել լավագույնը։',
-    placeholder: 'Հարցրեք Անիին ապրանքների, բույրերի կամ խնամքի մասին...',
+    typingPrompts: [
+      'Ի՞նչ զեղչեր կան այսօր',
+      'Նվեր օծանելիք մինչև 20,000 դրամ',
+      'Խնամք չոր մաշկի համար',
+      'Երեկոյան կայուն օծանելիք',
+    ],
     starters: [
       'Ի՞նչ զեղչեր կան այսօր',
       'Նվեր օծանելիք մինչև 20,000 դրամ',
@@ -143,7 +156,19 @@ export default function StorefrontAnnie() {
   const [hasHydrated, setHasHydrated] = useState(false);
 
   const listEndRef = useRef<HTMLDivElement | null>(null);
-  const inputRef = useRef<HTMLInputElement | null>(null);
+  const inputRef = useRef<HTMLTextAreaElement | null>(null);
+
+  const animatedPlaceholder = useTypewriterPlaceholder(
+    t.typingPrompts,
+    isOpen && !input && !isLoading,
+  );
+
+  useEffect(() => {
+    const el = inputRef.current;
+    if (!el) return;
+    el.style.height = 'auto';
+    el.style.height = `${Math.min(el.scrollHeight, 112)}px`;
+  }, [input]);
 
   useEffect(() => {
     let timer: ReturnType<typeof setTimeout> | null = null;
@@ -484,7 +509,6 @@ export default function StorefrontAnnie() {
                     <span className={styles.agentName}>{t.displayName}</span>
                     <span className={styles.modeBadge}>{t.badge}</span>
                   </div>
-                  <span className={styles.agentSub}>{t.subtitle}</span>
                 </div>
               </div>
 
@@ -678,17 +702,33 @@ export default function StorefrontAnnie() {
                 void sendMessage(input);
               }}
             >
-              <input
-                ref={inputRef}
-                type="text"
-                enterKeyHint="send"
-                className={styles.composerInput}
-                value={input}
-                onChange={(e) => setInput(e.target.value)}
-                placeholder={t.placeholder}
-                maxLength={600}
-                disabled={isLoading}
-              />
+              <div className={styles.composerFieldWrap}>
+                <textarea
+                  ref={inputRef}
+                  rows={1}
+                  enterKeyHint="send"
+                  className={styles.composerInput}
+                  value={input}
+                  onChange={(e) => setInput(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' && !e.shiftKey) {
+                      e.preventDefault();
+                      void sendMessage(input);
+                    }
+                  }}
+                  aria-label={t.typingPrompts[0]}
+                  maxLength={600}
+                  disabled={isLoading}
+                />
+                {!input && !isLoading && (
+                  <div className={styles.typewriterOverlay} aria-hidden="true">
+                    <span className={styles.typewriterText}>
+                      {animatedPlaceholder}
+                      <span className={styles.typewriterCaret} />
+                    </span>
+                  </div>
+                )}
+              </div>
               <button
                 type="submit"
                 className={styles.sendBtn}

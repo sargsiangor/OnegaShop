@@ -425,24 +425,17 @@
 }
 
 .modeBadge {
-  font-size: 0.66rem;
+  font-size: 0.68rem;
   font-weight: 700;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  padding: 0.16rem 0.52rem;
+  padding: 0.2rem 0.62rem;
   border-radius: 9999px;
-  background: rgba(var(--salmon-rgb), 0.15);
+  background: rgba(var(--salmon-rgb), 0.14);
   border: 1px solid rgba(var(--salmon-rgb), 0.3);
   color: var(--salmon-ink);
-}
-
-.agentSub {
-  font-size: 0.74rem;
-  color: #5c4944;
-  margin-top: 0.08rem;
-  overflow: hidden;
-  text-overflow: ellipsis;
   white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .headerActions {
@@ -987,25 +980,38 @@
   }
 }
 
-/* Input Bar */
+/* Input Bar with Multi-line Wrapping & Animated Typewriter Placeholder */
 .composer {
   display: flex;
-  align-items: center;
+  align-items: flex-end;
   gap: 0.5rem;
-  padding: 0.78rem 0.95rem;
+  padding: 0.72rem 0.9rem;
   border-top: 1px solid rgba(var(--salmon-rgb), 0.2);
-  background: rgba(255, 252, 250, 0.82);
+  background: rgba(255, 252, 250, 0.84);
+}
+
+.composerFieldWrap {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
 }
 
 .composerInput {
-  flex: 1;
-  padding: 0.64rem 0.9rem;
-  border-radius: 9999px;
+  width: 100%;
+  min-height: 42px;
+  max-height: 112px;
+  padding: 0.62rem 0.95rem;
+  border-radius: 20px;
   border: 1px solid rgba(var(--salmon-rgb), 0.34);
   background: rgba(255, 255, 255, 0.94);
   color: #1c1412;
   font-family: inherit;
   font-size: 0.89rem;
+  line-height: 1.38;
+  resize: none;
+  overflow-y: auto;
   outline: none;
   transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
@@ -1015,8 +1021,44 @@
   box-shadow: 0 0 0 3px rgba(var(--salmon-rgb), 0.16);
 }
 
-.composerInput::placeholder {
-  color: #7c645c;
+.typewriterOverlay {
+  position: absolute;
+  inset: 0;
+  padding: 0.62rem 0.95rem;
+  display: flex;
+  align-items: center;
+  pointer-events: none;
+  font-size: 0.87rem;
+  line-height: 1.35;
+  color: #846d65;
+  overflow: hidden;
+}
+
+.typewriterText {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  word-break: break-word;
+}
+
+.typewriterCaret {
+  display: inline-block;
+  width: 1.5px;
+  height: 0.95em;
+  margin-left: 1.5px;
+  vertical-align: -0.1em;
+  background: var(--salmon);
+  animation: annieCaretBlink 0.9s steps(1) infinite;
+}
+
+@keyframes annieCaretBlink {
+  0%, 49% {
+    opacity: 1;
+  }
+  50%, 100% {
+    opacity: 0;
+  }
 }
 
 .sendBtn {
@@ -1287,8 +1329,13 @@
 
   .composerInput {
     font-size: 1rem;
-    padding: 0.72rem 1rem;
+    padding: 0.66rem 0.95rem;
     min-height: 44px;
+  }
+
+  .typewriterOverlay {
+    padding: 0.66rem 0.95rem;
+    font-size: 0.92rem;
   }
 
   .pinInput {

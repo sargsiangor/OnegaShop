@@ -16,6 +16,7 @@ import {
 import { useLanguage } from '@/context/LanguageContext';
 import { useAuth } from '@/context/AuthContext';
 import AnnieMessageText from './AnnieMessageText';
+import { useTypewriterPlaceholder } from './useTypewriterPlaceholder';
 import styles from './AnnieAssistant.module.css';
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3000';
@@ -50,11 +51,15 @@ interface AdminChatMessage {
 const COPY = {
   en: {
     displayName: 'Annie',
-    badge: 'Admin Ops',
-    subtitle: '2-tier protected catalog, analytics, sync & backup co-pilot',
+    badge: 'Admin Assistant',
     welcome:
       "Hello! I'm **Annie (Admin Ops)** 🛡️ Ask me to analyze statistics, inspect ArmSoft sync & backups, manage products/discounts/categories/collections, or draft trilingual (EN/RU/ARM) blogs & descriptions. Every write action requires your explicit confirmation — and high-risk actions require your Action PIN.",
-    placeholder: 'Ask Annie to analyze stats, edit products, sync, or backup...',
+    typingPrompts: [
+      'Summarize last 7d analytics',
+      'Show low-stock products',
+      'Check ArmSoft sync & backups',
+      'Draft a trilingual blog post',
+    ],
     starters: [
       'Summarize last 7d website analytics',
       'Show low-stock & out-of-stock products',
@@ -77,11 +82,15 @@ const COPY = {
   },
   ru: {
     displayName: 'Annie',
-    badge: 'Admin Ops',
-    subtitle: 'Защищённый 2-уровневый ассистент каталога, аналитики и бэкапов',
+    badge: 'Ассистент',
     welcome:
       'Привет! Я **Энни (Admin Ops)** 🛡️ Могу проанализировать статистику, проверить ArmSoft и резервные копии, управлять товарами, скидками, категориями, коллекциями и писать тексты на EN/RU/ARM. Все изменения требуют вашего подтверждения, а критические действия — ввода PIN-кода.',
-    placeholder: 'Попросите Энни проверить статистику, скидки, бэкапы...',
+    typingPrompts: [
+      'Сводка аналитики за 7 дней',
+      'Товары с низким остатком',
+      'Статус ArmSoft и бэкапов',
+      'Черновик блога на EN/RU/ARM',
+    ],
     starters: [
       'Сводка аналитики за последние 7 дней',
       'Товары с низким и нулевым остатком',
@@ -104,11 +113,15 @@ const COPY = {
   },
   arm: {
     displayName: 'Անի',
-    badge: 'Admin Ops',
-    subtitle: '2-մակարդակ պաշտպանությամբ կառավարման օգնական',
+    badge: 'Խորհրդատու',
     welcome:
       'Բարև Ձեզ։ Ես **Անին (Admin Ops)** եմ 🛡️ Կարող եմ վերլուծել վիճակագրությունը, ստուգել ArmSoft համաժամեցումն ու պահուստային պատճենները, կառավարել ապրանքները, զեղչերը, կատեգորիաները, հավաքածուները և գրել եռալեզու (EN/RU/ARM) նկարագրություններ ու բլոգեր։ Ցանկացած փոփոխություն կատարվում է միայն ձեր հաստատումից հետո, իսկ բարձր ռիսկի գործողությունների համար պահանջվում է գաղտնաբառ/PIN։',
-    placeholder: 'Գրեք Անիին՝ վիճակագրություն, ապրանքներ, բեքափ, ArmSoft...',
+    typingPrompts: [
+      'Վերջին 7 օրվա վիճակագրությունը',
+      'Ո՞ր ապրանքներն են վերջանում',
+      'Ստուգիր ArmSoft-ը և բեքափները',
+      'Պատրաստիր եռալեզու բլոգ',
+    ],
     starters: [
       'Ամփոփել վերջին 7 օրվա վիճակագրությունը',
       'Ցույց տալ վերջացող և սպառված ապրանքները',
@@ -155,7 +168,19 @@ export default function AdminAnnie({
   const [errorByAction, setErrorByAction] = useState<Record<string, string>>({});
 
   const listEndRef = useRef<HTMLDivElement | null>(null);
-  const inputRef = useRef<HTMLInputElement | null>(null);
+  const inputRef = useRef<HTMLTextAreaElement | null>(null);
+
+  const animatedPlaceholder = useTypewriterPlaceholder(
+    t.typingPrompts,
+    isOpen && !input && !isLoading,
+  );
+
+  useEffect(() => {
+    const el = inputRef.current;
+    if (!el) return;
+    el.style.height = 'auto';
+    el.style.height = `${Math.min(el.scrollHeight, 112)}px`;
+  }, [input]);
 
   useEffect(() => {
     if (!isOpen || !isAuthenticated || userRole !== 'ADMIN') return;
@@ -424,7 +449,6 @@ export default function AdminAnnie({
                     <span className={styles.agentName}>{t.displayName}</span>
                     <span className={styles.modeBadge}>{t.badge}</span>
                   </div>
-                  <span className={styles.agentSub}>{t.subtitle}</span>
                 </div>
               </div>
 
@@ -638,17 +662,33 @@ export default function AdminAnnie({
                 void sendMessage(input);
               }}
             >
-              <input
-                ref={inputRef}
-                type="text"
-                enterKeyHint="send"
-                className={styles.composerInput}
-                value={input}
-                onChange={(e) => setInput(e.target.value)}
-                placeholder={t.placeholder}
-                maxLength={2000}
-                disabled={isLoading}
-              />
+              <div className={styles.composerFieldWrap}>
+                <textarea
+                  ref={inputRef}
+                  rows={1}
+                  enterKeyHint="send"
+                  className={styles.composerInput}
+                  value={input}
+                  onChange={(e) => setInput(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' && !e.shiftKey) {
+                      e.preventDefault();
+                      void sendMessage(input);
+                    }
+                  }}
+                  aria-label={t.typingPrompts[0]}
+                  maxLength={2000}
+                  disabled={isLoading}
+                />
+                {!input && !isLoading && (
+                  <div className={styles.typewriterOverlay} aria-hidden="true">
+                    <span className={styles.typewriterText}>
+                      {animatedPlaceholder}
+                      <span className={styles.typewriterCaret} />
+                    </span>
+                  </div>
+                )}
+              </div>
               <button
                 type="submit"
                 className={styles.sendBtn}
