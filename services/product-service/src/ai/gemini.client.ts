@@ -243,4 +243,46 @@ export class GeminiClient {
       };
     }
   }
+
+  /**
+   * Compresses older storefront chat turns into a compact rolling shopper-memory summary
+   * (~80 words) so long conversations keep preferences/budget without growing prompt tokens.
+   */
+  async compressShopperMemory(
+    previousSummary: string | undefined,
+    turnsToCompress: Array<{ role: 'user' | 'assistant'; text: string }>,
+  ): Promise<string> {
+    if (!turnsToCompress.length) return (previousSummary || '').trim();
+
+    const transcript = turnsToCompress
+      .map((t) => `${t.role === 'user' ? 'Customer' : 'Annie'}: ${t.text.slice(0, 350)}`)
+      .join('\n');
+
+    const prompt = [
+      previousSummary?.trim()
+        ? `Existing shopper summary:\n${previousSummary.trim()}`
+        : 'Existing shopper summary: (none yet)',
+      '',
+      'Older conversation turns to fold into the summary:',
+      transcript,
+    ].join('\n');
+
+    try {
+      const res = await this.generateWithTools({
+        systemInstruction: [
+          'Compress a cosmetics-store customer chat into a concise factual memory note (maximum 85 words).',
+          'Preserve ONLY useful shopping details: skin/hair type, favorite or disliked scent notes/brands, AMD budget, gift recipient/occasion, and product IDs/names already discussed or rejected.',
+          'Output plain concise sentences or compact bullet phrases in English (so it works across all languages). No greetings, no fluff, no invented facts.',
+        ].join('\n'),
+        contents: [{ role: 'user', parts: [{ text: prompt }] }],
+        temperature: 0.1,
+        maxOutputTokens: 220,
+      });
+
+      return (res.text || previousSummary || '').trim().slice(0, 1200);
+    } catch (err: any) {
+      this.logger.warn(`Shopper memory compression skipped: ${err?.message}`);
+      return (previousSummary || '').trim().slice(0, 1200);
+    }
+  }
 }

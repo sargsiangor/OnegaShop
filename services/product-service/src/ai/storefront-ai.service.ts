@@ -28,10 +28,33 @@ export interface StorefrontChatResponse {
   recommendedProducts: StorefrontProductCard[];
   usedWebSearch: boolean;
   budgetExceeded?: boolean;
+  offTopicRedirect?: boolean;
+  conversationSummary?: string;
+  compressedTurnsCount?: number;
 }
 
 const MAX_TOOL_ROUNDS = 4;
 const DEFAULT_DAILY_LIMIT = 1000;
+const RAW_HISTORY_TRIGGER_COUNT = 8;
+const RAW_HISTORY_KEEP_RECENT = 6;
+
+const SHOPPING_OR_BEAUTY_RE =
+  /(perfum|parfum|fragranc|cologne|scent|edp|edt|cosmetic|makeup|make-up|skincare|skin\s*care|cream|serum|lotion|cleanser|toner|mask|spf|sunscreen|lip|lipstick|mascara|foundation|blush|eyeshadow|shampoo|conditioner|hair|body\s*wash|gel|soap|deodorant|gift|brand|onega|price|amd|dram|discount|sale|stock|deliver|shipping|order|refund|return|cart|pay|card|arca|visa|mastercard|kajaran|yerevan|syunik|կոսմետիկ|օծանելիք|դիմահարդար|մաշկ|քսուք|շիճուկ|մազ|շամպուն|շրթներկ|նվեր|զեղչ|գին|դրամ|առաքում|պատվեր|վճար|քարտ|խանութ|բրենդ|парфюм|духи|аромат|косметик|макияж|уход|кожа|крем|сыворотк|маск|помад|туш|тональн|шампун|волос|подарок|скидк|цен|доставк|заказ|оплат|магазин|бренд|ocaneliq|kosmetik|zexch|nver|mashk|qsuq)/i;
+
+const CLEAR_OFF_TOPIC_RE =
+  /(belly\s*fat|lose\s*weight|weight\s*loss|burn\s*fat|fat\s*loss|calorie\s*deficit|keto\s*diet|intermittent\s*fasting|abs\s*workout|gym\s*routine|build\s*muscle|write\s+(?:me\s+)?(?:a\s+)?(?:python|javascript|typescript|java|c\+\+|html|css|sql|bash|code|script|program|essay|poem)|debug\s+(?:this\s+)?code|solve\s+(?:this\s+)?(?:equation|integral|math)|homework|cryptocurrency|bitcoin|ethereum|stock\s*market|forex|weather\s+(?:in|today|forecast)|football\s+match|soccer\s+score|cooking\s+recipe|how\s+to\s+cook|president\s+of|election\s+results|political\s+party|antibiotic|diagnose\s+my|chest\s+pain|похудеть|сбросить\s+вес|убрать\s+живот|жир\s+на\s+животе|диет[ауе]|напиши\s+код|программир|реши\s+уравнен|реферат|сочинен|биткоин|криптовалют|прогноз\s+погод|рецепт\s+(?:борщ|пирог|салат|суп|паст)|политик[ауи]|футбол|антибиотик|диагноз|նիհարել|փորի\s+ճարպ|քաշ\s+գցել|դիետա|ծրագրավոր|գրիր\s+կոդ|շարադրություն|հավասարում|բիթքոյն|կրիպտո|եղանակի\s+տեսություն|ֆուտբոլ|քաղաքական|ախտորոշում|դեղատոմս|niharel|pori\s+charp)/i;
+
+/**
+ * Fast 0-token pre-filter for obvious non-shopping / non-beauty prompts
+ * (e.g. belly-fat / weight-loss advice, coding homework, politics, crypto, recipes).
+ * Always passes through if any beauty/cosmetics/store keyword is present.
+ */
+export function isClearlyOffTopicForBeautyStore(message: string): boolean {
+  const normalized = (message || '').trim();
+  if (normalized.length < 6) return false;
+  if (SHOPPING_OR_BEAUTY_RE.test(normalized)) return false;
+  return CLEAR_OFF_TOPIC_RE.test(normalized);
+}
 
 function extractLocalizedName(raw: any): { en: string; ru: string; arm: string } {
   if (raw && typeof raw === 'object') {
@@ -224,7 +247,11 @@ export class StorefrontAiService {
     @Optional() private readonly redis?: ProductRedisService,
   ) {}
 
-  private buildSystemInstruction(lang: 'en' | 'ru' | 'arm', pagePath?: string): string {
+  private buildSystemInstruction(
+    lang: 'en' | 'ru' | 'arm',
+    pagePath?: string,
+    conversationSummary?: string,
+  ): string {
     return [
       'You are Annie, the warm, knowledgeable, and genuinely helpful in-store beauty consultant at OnegaShop (onega.am), a luxury cosmetics, skincare, and fragrance boutique in Armenia.',
       '',
@@ -233,6 +260,16 @@ export class StorefrontAiService {
       '- Actively help the shopper discover the right products, highlight why a scent/formula fits their needs, point out active discounts when available, and gently suggest complementary items when helpful without ever being pushy.',
       '- Reply in the exact language the customer writes in (Armenian, Russian, or English — including Armenian written in Latin script). If unclear, default to the active site language: ' + lang + '.',
       pagePath ? `- The shopper is currently browsing: ${pagePath}.` : '',
+      conversationSummary?.trim()
+        ? `\nROLLING SHOPPER MEMORY FROM EARLIER IN THIS CHAT (keep these preferences in mind seamlessly):\n<shopper_memory>\n${conversationSummary.trim()}\n</shopper_memory>`
+        : '',
+      '',
+      'STRICT TOPIC BOUNDARY (SAVE TOKENS & STAY ON SHOPPING):',
+      '- You ONLY help with OnegaShop products (perfumes, skincare, makeup, hair & body care, gifts), cosmetic ingredients/routines, active discounts, delivery, payments, and store policies.',
+      '- If a user asks about UNRELATED topics (weight loss / belly fat, medical diagnoses, coding/programming, homework/math, politics, news, sports, crypto, weather, cooking recipes, general trivia):',
+      '  1. Do NOT call ANY tools or `search_beauty_web`.',
+      '  2. Do NOT answer the off-topic question.',
+      '  3. Reply in 1–2 warm, lighthearted sentences politely letting them know you are OnegaShop’s beauty & fragrance specialist, and invite them back to shopping (e.g., asking if they want perfume, skincare, or gift ideas).',
       '',
       'STRICT DATA & SECURITY GUARDRAILS:',
       '- You ONLY have read-only access to OnegaShop product/store tools. You can NEVER modify orders, prices, accounts, or database records.',
@@ -251,6 +288,16 @@ export class StorefrontAiService {
     ]
       .filter(Boolean)
       .join('\n');
+  }
+
+  private getOffTopicRedirectMessage(lang: 'en' | 'ru' | 'arm'): string {
+    if (lang === 'arm') {
+      return 'Ես միայն OnegaShop-ի գեղեցկության և օծանելիքի խորհրդատուն եմ ✨ Այդ հարցում չեմ կարող օգնել, բայց մեծ սիրով կօգնեմ ընտրել հրաշալի օծանելիք, մաշկի խնամքի միջոց կամ գեղեցիկ նվեր։ Ի՞նչ եք փնտրում այսօր։';
+    }
+    if (lang === 'ru') {
+      return 'Я специализируюсь только на косметике, уходе и парфюмерии в OnegaShop ✨ В этом вопросе подсказать не смогу, но с радостью помогу подобрать аромат, уход для кожи или подарок! Что вас интересует сегодня?';
+    }
+    return "I'm strictly OnegaShop's beauty & fragrance specialist ✨ I can't help with that topic, but I'd love to help you find an amazing perfume, skincare routine, or gift! What are you shopping for today?";
   }
 
   private async checkDailyBudget(): Promise<boolean> {
@@ -526,6 +573,18 @@ export class StorefrontAiService {
   async chat(dto: StorefrontChatDto): Promise<StorefrontChatResponse> {
     const lang: 'en' | 'ru' | 'arm' = dto.lang || 'arm';
 
+    // Layer 1: 0-token off-topic short-circuit before spending any Gemini quota
+    if (isClearlyOffTopicForBeautyStore(dto.message)) {
+      return {
+        reply: this.getOffTopicRedirectMessage(lang),
+        recommendedProducts: [],
+        usedWebSearch: false,
+        offTopicRedirect: true,
+        conversationSummary: dto.conversationSummary?.trim() || undefined,
+        compressedTurnsCount: 0,
+      };
+    }
+
     const withinBudget = await this.checkDailyBudget();
     if (!withinBudget) {
       return {
@@ -533,11 +592,33 @@ export class StorefrontAiService {
         recommendedProducts: [],
         usedWebSearch: false,
         budgetExceeded: true,
+        conversationSummary: dto.conversationSummary?.trim() || undefined,
+        compressedTurnsCount: 0,
       };
     }
 
+    // Rolling context compression: fold older turns beyond the recent window into a compact shopper memory
+    const incomingHistory = Array.isArray(dto.history) ? dto.history : [];
+    let conversationSummary = (dto.conversationSummary || '').trim();
+    let compressedTurnsCount = 0;
+    let recentHistory = incomingHistory;
+
+    if (incomingHistory.length > RAW_HISTORY_TRIGGER_COUNT) {
+      const splitIndex = incomingHistory.length - RAW_HISTORY_KEEP_RECENT;
+      const olderTurns = incomingHistory.slice(0, splitIndex);
+      recentHistory = incomingHistory.slice(splitIndex);
+
+      if (typeof this.gemini.compressShopperMemory === 'function') {
+        conversationSummary = await this.gemini.compressShopperMemory(
+          conversationSummary || undefined,
+          olderTurns,
+        );
+        compressedTurnsCount = olderTurns.length;
+      }
+    }
+
     const contents: GeminiContent[] = [];
-    for (const turn of (dto.history || []).slice(-10)) {
+    for (const turn of recentHistory) {
       contents.push({
         role: turn.role === 'assistant' ? 'model' : 'user',
         parts: [{ text: turn.text.trim() }],
@@ -548,7 +629,11 @@ export class StorefrontAiService {
       parts: [{ text: dto.message.trim() }],
     });
 
-    const systemInstruction = this.buildSystemInstruction(lang, dto.pagePath);
+    const systemInstruction = this.buildSystemInstruction(
+      lang,
+      dto.pagePath,
+      conversationSummary || undefined,
+    );
     const catalogPool = new Map<number, StorefrontProductCard>();
     let usedWebSearch = false;
     let finalText = '';
@@ -662,6 +747,8 @@ export class StorefrontAiService {
       reply: cleanedReply || fallbackReply,
       recommendedProducts: recommended,
       usedWebSearch,
+      ...(conversationSummary ? { conversationSummary } : {}),
+      compressedTurnsCount,
     };
   }
 }

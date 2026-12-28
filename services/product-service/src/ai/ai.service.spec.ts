@@ -1,5 +1,8 @@
 import { ForbiddenException, HttpException, NotFoundException } from '@nestjs/common';
-import { StorefrontAiService } from './storefront-ai.service';
+import {
+  StorefrontAiService,
+  isClearlyOffTopicForBeautyStore,
+} from './storefront-ai.service';
 import { AdminAiService } from './admin-ai.service';
 
 describe('Annie AI Agents (Storefront & Admin Security)', () => {
@@ -70,6 +73,64 @@ describe('Annie AI Agents (Storefront & Admin Security)', () => {
       const res = await service.chat({ message: 'Hi Annie', lang: 'en' });
       expect(res.budgetExceeded).toBe(true);
       expect(gemini.generateWithTools).not.toHaveBeenCalled();
+    });
+
+    it('redirects clearly off-topic queries with 0 Gemini tokens while allowing beauty queries', async () => {
+      expect(isClearlyOffTopicForBeautyStore('what is the best way to lose belly fat?')).toBe(true);
+      expect(isClearlyOffTopicForBeautyStore('Write me a Python script to sort an array')).toBe(true);
+      expect(isClearlyOffTopicForBeautyStore('Ինչպես նիհարել և հեռացնել փորի ճարպը')).toBe(true);
+      expect(isClearlyOffTopicForBeautyStore('Как быстро похудеть и убрать живот?')).toBe(true);
+      // Beauty & store questions MUST NOT be blocked
+      expect(isClearlyOffTopicForBeautyStore('Recommend a sweet vanilla perfume under 20000 AMD')).toBe(false);
+      expect(isClearlyOffTopicForBeautyStore('What cream helps dry sensitive skin?')).toBe(false);
+
+      const gemini: any = { generateWithTools: jest.fn() };
+      const service = new StorefrontAiService(gemini, {} as any, {} as any, {} as any);
+
+      const res = await service.chat({
+        message: 'what is the best way to lose belly fat?',
+        lang: 'en',
+      });
+
+      expect(res.offTopicRedirect).toBe(true);
+      expect(gemini.generateWithTools).not.toHaveBeenCalled();
+      expect(res.reply).toContain('OnegaShop');
+    });
+
+    it('compresses older turns into rolling shopper memory once history exceeds 8 messages', async () => {
+      const gemini: any = {
+        compressShopperMemory: jest
+          .fn()
+          .mockResolvedValue('Customer wants a gift perfume for mom under 20,000 AMD; dislikes vanilla.'),
+        generateWithTools: jest.fn().mockResolvedValue({
+          text: 'Based on your preferences, I suggest a fresh floral scent!',
+          functionCalls: [],
+          rawParts: [{ text: 'Based on your preferences, I suggest a fresh floral scent!' }],
+        }),
+      };
+
+      const longHistory = Array.from({ length: 10 }, (_, idx) => ({
+        role: (idx % 2 === 0 ? 'user' : 'assistant') as 'user' | 'assistant',
+        text: `Turn message #${idx + 1}`,
+      }));
+
+      const service = new StorefrontAiService(gemini, {} as any, {} as any, {} as any);
+      const res = await service.chat({
+        message: 'Show me one more floral option',
+        history: longHistory,
+        lang: 'en',
+      });
+
+      expect(gemini.compressShopperMemory).toHaveBeenCalledWith(
+        undefined,
+        longHistory.slice(0, 4),
+      );
+      expect(res.compressedTurnsCount).toBe(4);
+      expect(res.conversationSummary).toContain('20,000 AMD');
+      // Only recent 6 history turns + 1 current user turn = 7 contents passed to Gemini
+      const callArg = gemini.generateWithTools.mock.calls[0][0];
+      expect(callArg.contents).toHaveLength(7);
+      expect(callArg.systemInstruction).toContain('<shopper_memory>');
     });
   });
 

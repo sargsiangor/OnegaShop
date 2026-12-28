@@ -21,8 +21,11 @@ import AnnieMessageText from './AnnieMessageText';
 import styles from './AnnieAssistant.module.css';
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3000';
-const STORAGE_KEY = 'onega_annie_storefront_v1';
-const GREETING_DISMISSED_KEY = 'onega_annie_greeting_dismissed';
+const STORAGE_KEY = 'onega_annie_storefront_v2';
+const LEGACY_SESSION_KEY = 'onega_annie_storefront_v1';
+const GREETING_DISMISSED_KEY = 'onega_annie_greeting_dismissed_v2';
+const CHAT_TTL_MS = 48 * 60 * 60 * 1000; // 48 hours persistent memory for guests & signed-in shoppers
+const MAX_STORED_MESSAGES = 60;
 
 interface RecommendedProduct {
   id: number;
@@ -131,40 +134,82 @@ export default function StorefrontAnnie() {
   const [isLoading, setIsLoading] = useState(false);
   const [addedIds, setAddedIds] = useState<Record<number, boolean>>({});
   const [messages, setMessages] = useState<ChatMessage[]>([]);
+  const [conversationSummary, setConversationSummary] = useState('');
+  const [summarizedCount, setSummarizedCount] = useState(0);
   const [hasHydrated, setHasHydrated] = useState(false);
 
   const listEndRef = useRef<HTMLDivElement | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
+    let timer: ReturnType<typeof setTimeout> | null = null;
     try {
-      const saved = window.sessionStorage.getItem(STORAGE_KEY);
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed) && parsed.length > 0) {
-          setMessages(parsed.slice(-20));
+      const raw = window.localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        const updatedAt = Number(parsed?.updatedAt || 0);
+        if (updatedAt > 0 && Date.now() - updatedAt < CHAT_TTL_MS) {
+          if (Array.isArray(parsed.messages)) {
+            setMessages(parsed.messages.slice(-MAX_STORED_MESSAGES));
+          }
+          if (typeof parsed.conversationSummary === 'string') {
+            setConversationSummary(parsed.conversationSummary);
+          }
+          if (typeof parsed.summarizedCount === 'number' && parsed.summarizedCount >= 0) {
+            setSummarizedCount(parsed.summarizedCount);
+          }
+        } else {
+          window.localStorage.removeItem(STORAGE_KEY);
+        }
+      } else {
+        // Migrate any existing sessionStorage chat cleanly
+        const legacy = window.sessionStorage.getItem(LEGACY_SESSION_KEY);
+        if (legacy) {
+          const parsedLegacy = JSON.parse(legacy);
+          if (Array.isArray(parsedLegacy) && parsedLegacy.length > 0) {
+            setMessages(parsedLegacy.slice(-MAX_STORED_MESSAGES));
+          }
         }
       }
+
       const dismissed = window.sessionStorage.getItem(GREETING_DISMISSED_KEY);
       if (!dismissed) {
-        const timer = setTimeout(() => setShowGreetingPill(true), 2400);
-        return () => clearTimeout(timer);
+        timer = setTimeout(() => setShowGreetingPill(true), 1800);
       }
     } catch {
       // ignore storage restrictions
     } finally {
       setHasHydrated(true);
     }
+
+    return () => {
+      if (timer) clearTimeout(timer);
+    };
   }, []);
 
   useEffect(() => {
     if (!hasHydrated) return;
     try {
-      window.sessionStorage.setItem(STORAGE_KEY, JSON.stringify(messages.slice(-20)));
+      if (messages.length === 0 && !conversationSummary) {
+        window.localStorage.removeItem(STORAGE_KEY);
+        return;
+      }
+      const trimmedMessages = messages.slice(-MAX_STORED_MESSAGES);
+      const dropped = Math.max(0, messages.length - trimmedMessages.length);
+      const adjustedSummarizedCount = Math.max(0, summarizedCount - dropped);
+      window.localStorage.setItem(
+        STORAGE_KEY,
+        JSON.stringify({
+          messages: trimmedMessages,
+          conversationSummary,
+          summarizedCount: adjustedSummarizedCount,
+          updatedAt: Date.now(),
+        }),
+      );
     } catch {
-      // ignore
+      // ignore storage quota errors
     }
-  }, [messages, hasHydrated]);
+  }, [messages, conversationSummary, summarizedCount, hasHydrated]);
 
   useEffect(() => {
     if (isOpen) {
@@ -192,8 +237,11 @@ export default function StorefrontAnnie() {
 
   const handleReset = () => {
     setMessages([]);
+    setConversationSummary('');
+    setSummarizedCount(0);
     try {
-      window.sessionStorage.removeItem(STORAGE_KEY);
+      window.localStorage.removeItem(STORAGE_KEY);
+      window.sessionStorage.removeItem(LEGACY_SESSION_KEY);
     } catch {
       // ignore
     }
@@ -209,7 +257,10 @@ export default function StorefrontAnnie() {
       text: trimmed,
     };
 
-    const historyPayload = messages.slice(-10).map((m) => ({
+    // Send only unsummarized recent turns + rolling shopper summary (keeps chat unlimited & fast)
+    const safeOffset = Math.min(Math.max(0, summarizedCount), messages.length);
+    const unsummarizedTurns = messages.slice(safeOffset).slice(-16);
+    const historyPayload = unsummarizedTurns.map((m) => ({
       role: m.role,
       text: m.text.slice(0, 2000),
     }));
@@ -226,6 +277,7 @@ export default function StorefrontAnnie() {
         body: JSON.stringify({
           message: trimmed,
           history: historyPayload,
+          ...(conversationSummary ? { conversationSummary } : {}),
           lang: safeLang,
           pagePath: pathname,
         }),
@@ -234,6 +286,13 @@ export default function StorefrontAnnie() {
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
         throw new Error(data?.message || 'REQUEST_FAILED');
+      }
+
+      if (typeof data.conversationSummary === 'string' && data.conversationSummary.trim()) {
+        setConversationSummary(data.conversationSummary.trim());
+      }
+      if (typeof data.compressedTurnsCount === 'number' && data.compressedTurnsCount > 0) {
+        setSummarizedCount((prev) => prev + data.compressedTurnsCount);
       }
 
       const assistantMsg: ChatMessage = {
@@ -294,33 +353,40 @@ export default function StorefrontAnnie() {
             exit={{ opacity: 0, scale: 0.85, y: 12 }}
             transition={{ duration: 0.24 }}
           >
-            {showGreetingPill && (
-              <div
-                className={styles.greetingPill}
-                role="button"
-                tabIndex={0}
-                onClick={() => {
-                  setShowGreetingPill(false);
-                  setIsOpen(true);
-                }}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' || e.key === ' ') {
+            <AnimatePresence>
+              {showGreetingPill && (
+                <motion.div
+                  key="annie-speech-bubble"
+                  className={styles.greetingBubble}
+                  role="button"
+                  tabIndex={0}
+                  initial={{ opacity: 0, y: 10, scale: 0.92 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  exit={{ opacity: 0, y: 6, scale: 0.94 }}
+                  transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+                  onClick={() => {
                     setShowGreetingPill(false);
                     setIsOpen(true);
-                  }
-                }}
-              >
-                <span>{t.pillGreeting}</span>
-                <button
-                  type="button"
-                  className={styles.greetingDismiss}
-                  onClick={handleDismissPill}
-                  aria-label="Dismiss greeting"
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      setShowGreetingPill(false);
+                      setIsOpen(true);
+                    }
+                  }}
                 >
-                  <X size={12} />
-                </button>
-              </div>
-            )}
+                  <span className={styles.greetingText}>{t.pillGreeting}</span>
+                  <button
+                    type="button"
+                    className={styles.greetingDismiss}
+                    onClick={handleDismissPill}
+                    aria-label="Dismiss greeting"
+                  >
+                    <X size={13} />
+                  </button>
+                </motion.div>
+              )}
+            </AnimatePresence>
 
             <button
               type="button"

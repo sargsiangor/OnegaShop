@@ -146,7 +146,7 @@ export class AppModule implements NestModule {
           rawPath === '/api/ai/storefront/chat'
         ) {
           bucket = 'ai_storefront';
-          limit = 10;
+          limit = 15;
         } else if (
           method === 'POST' &&
           rawPath === '/api/ai/admin/confirm'

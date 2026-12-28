@@ -28,10 +28,15 @@ export class StorefrontChatDto {
 
   @IsOptional()
   @IsArray()
-  @ArrayMaxSize(12)
+  @ArrayMaxSize(20)
   @ValidateNested({ each: true })
   @Type(() => AiChatHistoryTurnDto)
   history?: AiChatHistoryTurnDto[];
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(1500)
+  conversationSummary?: string;
 
   @IsOptional()
   @IsIn(['en', 'ru', 'arm'])
