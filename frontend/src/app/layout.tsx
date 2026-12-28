@@ -12,7 +12,11 @@ import { LanguageProvider } from "@/context/LanguageContext";
 import { CategoriesProvider } from "@/context/CategoriesContext";
 import { CartProvider } from "@/context/CartContext";
 import { ThemeProvider } from "@/context/ThemeContext";
-import { LoginModalWrapper, FavoritesDrawerWrapper } from "./ClientWrappers";
+import {
+  LoginModalWrapper,
+  FavoritesDrawerWrapper,
+  StorefrontAnnieWrapper,
+} from "./ClientWrappers";
 import CartDrawer from "@/components/CartDrawer/CartDrawer";
 import Footer from "@/components/Footer/Footer";
 import AnalyticsTracker from "@/components/AnalyticsTracker";
@@ -89,6 +93,7 @@ export default function RootLayout({
                   <LoginModalWrapper />
                   <FavoritesDrawerWrapper />
                   <CartDrawer />
+                  <StorefrontAnnieWrapper />
                 </CartProvider>
               </AuthProvider>
             </CategoriesProvider>

@@ -74,4 +74,25 @@ export class ProductRedisService implements OnModuleInit, OnModuleDestroy {
       return null;
     }
   }
+
+  async deleteKey(key: string): Promise<void> {
+    if (!this.client) return;
+    await this.client.del(key);
+  }
+
+  async incrWithTtl(key: string, ttlSeconds: number): Promise<number> {
+    if (!this.client) return 1;
+    const count = await this.client.incr(key);
+    if (count === 1 && ttlSeconds > 0) {
+      await this.client.expire(key, ttlSeconds);
+    }
+    return count;
+  }
+
+  async getNumber(key: string): Promise<number> {
+    if (!this.client) return 0;
+    const val = await this.client.get(key);
+    const parsed = Number(val);
+    return Number.isFinite(parsed) ? parsed : 0;
+  }
 }

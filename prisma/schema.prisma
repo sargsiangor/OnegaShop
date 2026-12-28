@@ -257,3 +257,20 @@ model DiscountRule {
 
   @@index([isActive])
 }
+
+model AiAuditLog {
+  id           String   @id @default(uuid())
+  adminUserId  String
+  actionId     String?
+  toolName     String
+  tier         Int      @default(1) // 0=read, 1=standard write, 2=destructive/high-impact
+  status       String   // "PROPOSED" | "CONFIRMED" | "REJECTED" | "PIN_FAILED" | "FAILED" | "EXPIRED"
+  summary      String
+  args         Json?
+  result       Json?
+  errorMessage String?
+  createdAt    DateTime @default(now())
+
+  @@index([adminUserId, createdAt])
+  @@index([createdAt])
+}

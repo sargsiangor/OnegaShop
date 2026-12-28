@@ -10,6 +10,6 @@ import { DiscountModule } from '../discount/discount.module';
   imports: [CategoryModule, DiscountModule],
   controllers: [ProductController],
   providers: [ProductService, PrismaService, ProductRedisService],
-  exports: [ProductRedisService],
+  exports: [ProductService, ProductRedisService],
 })
 export class ProductModule {}

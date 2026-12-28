@@ -143,6 +143,24 @@ export class AppModule implements NestModule {
           limit = 10;
         } else if (
           method === 'POST' &&
+          rawPath === '/api/ai/storefront/chat'
+        ) {
+          bucket = 'ai_storefront';
+          limit = 10;
+        } else if (
+          method === 'POST' &&
+          rawPath === '/api/ai/admin/confirm'
+        ) {
+          bucket = 'ai_admin_confirm';
+          limit = 10;
+        } else if (
+          method === 'POST' &&
+          rawPath.startsWith('/api/ai/admin/')
+        ) {
+          bucket = 'ai_admin';
+          limit = 25;
+        } else if (
+          method === 'POST' &&
           rawPath === '/api/products/analytics/track'
         ) {
           bucket = 'analytics';
@@ -189,6 +207,7 @@ export class AppModule implements NestModule {
         { path: '/api/products', method: RequestMethod.GET },
         { path: '/api/products/*path', method: RequestMethod.GET },
         { path: '/api/products/analytics/track', method: RequestMethod.POST },
+        { path: '/api/ai/storefront/chat', method: RequestMethod.POST },
         { path: '/uploads/*path', method: RequestMethod.GET },
         { path: '/', method: RequestMethod.GET },
       )
@@ -253,6 +272,18 @@ export class AppModule implements NestModule {
         }),
       )
       .forRoutes('/api/admin');
+
+    // Proxy AI agents (/api/ai/storefront public read-only; /api/ai/admin ADMIN-only via AuthMiddleware)
+    consumer
+      .apply(
+        createProxyMiddleware({
+          target: process.env.PRODUCT_SERVICE_URL || 'http://product-service:3002',
+          changeOrigin: true,
+          xfwd: true,
+          pathRewrite: (path) => `/ai${path}`,
+        }),
+      )
+      .forRoutes('/api/ai');
 
     // Proxy uploads to product-service
     consumer

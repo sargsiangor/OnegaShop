@@ -142,6 +142,12 @@ services:
       FASTBANK_API_URL: ${FASTBANK_API_URL:-}
       FASTBANK_USERNAME: ${FASTBANK_USERNAME:-}
       FASTBANK_PASSWORD: ${FASTBANK_PASSWORD:-}
+      # Annie AI Agents — Gemini API & Tier-2 Admin Action PIN (strictly scoped to product-service)
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-2.5-flash}
+      ADMIN_AI_PIN_HASH: ${ADMIN_AI_PIN_HASH:-}
+      ADMIN_AI_PIN: ${ADMIN_AI_PIN:-}
+      AI_DAILY_STOREFRONT_LIMIT: ${AI_DAILY_STOREFRONT_LIMIT:-1000}
     depends_on:
       postgres:
         condition: service_healthy

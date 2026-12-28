@@ -88,11 +88,14 @@ export class AuthMiddleware implements NestMiddleware {
       req.headers['x-user-id'] = String(userId);
       req.headers['x-user-role'] = String(payload.role || 'USER');
 
-      // Normalize URL to prevent case/slash bypasses on /api/admin
+      // Normalize URL to prevent case/slash bypasses on /api/admin and /api/ai/admin
       const rawUrl = (req.originalUrl || req.path || '').split('?')[0];
       const normalizedUrl = rawUrl.replace(/\/+/g, '/').toLowerCase();
       const isAdminRoute =
-        normalizedUrl === '/api/admin' || normalizedUrl.startsWith('/api/admin/');
+        normalizedUrl === '/api/admin' ||
+        normalizedUrl.startsWith('/api/admin/') ||
+        normalizedUrl === '/api/ai/admin' ||
+        normalizedUrl.startsWith('/api/ai/admin/');
 
       if (isAdminRoute && payload.role !== 'ADMIN') {
         return res.status(403).json({

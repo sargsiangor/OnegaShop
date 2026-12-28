@@ -9,5 +9,6 @@ import { DiscountModule } from '../discount/discount.module';
   imports: [CategoryModule, DiscountModule],
   controllers: [AdminController],
   providers: [AdminService, PrismaService],
+  exports: [AdminService],
 })
 export class AdminModule {}

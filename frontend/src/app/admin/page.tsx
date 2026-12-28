@@ -36,6 +36,7 @@ import AdminCategoryManager from './AdminCategoryManager';
 import AdminAnalyticsDashboard from './AdminAnalyticsDashboard';
 import AdminCollectionsList from './AdminCollectionsList';
 import AdminBlogList from './AdminBlogList';
+import AdminAnnie from '@/components/AnnieAssistant/AdminAnnie';
 import styles from './admin.module.css';
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3000';
@@ -791,6 +792,14 @@ export default function AdminDashboard() {
         onChanged={(msg) => {
           notify(msg, 'success');
           setRefreshKey((prev) => prev + 1);
+        }}
+      />
+
+      <AdminAnnie
+        onActionExecuted={(summary) => {
+          notify(summary, 'success');
+          setRefreshKey((prev) => prev + 1);
+          void fetchMetrics();
         }}
       />
 

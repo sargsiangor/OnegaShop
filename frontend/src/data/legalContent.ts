@@ -306,6 +306,7 @@ export const LEGAL_DOCUMENTS: Record<LegalSlug, Record<LegalLang, LegalDocument>
             'Account details: name, email address, optional profile picture, and OAuth provider ID (when signing in with Google or Facebook).',
             'Order & delivery details: phone number, city/region, delivery address, and purchased item history.',
             'Technical session data: strictly necessary HttpOnly authentication cookies and aggregated, anonymized storefront analytics.',
+            'AI Shopping Assistant (Annie): messages you voluntarily type into the beauty chat assistant are processed securely via our AI provider solely to answer product questions and never include payment card numbers or passwords (please do not share sensitive financial data in chat).',
           ],
         },
         {
@@ -362,6 +363,7 @@ export const LEGAL_DOCUMENTS: Record<LegalSlug, Record<LegalLang, LegalDocument>
             'Данные учётной записи: имя, адрес электронной почты, фото профиля (по желанию) и идентификатор входа через Google или Facebook.',
             'Данные для доставки: номер телефона, город/область, адрес доставки и история заказов.',
             'Технические данные: защищённые HttpOnly-cookie для авторизации и обезличенная агрегированная статистика посещаемости.',
+            'AI-консультант Энни: сообщения, которые вы добровольно отправляете в чат, безопасно обрабатываются нашим AI-провайдером исключительно для подбора товаров и никогда не содержат данные банковских карт или пароли (пожалуйста, не вводите платёжные данные в чате).',
           ],
         },
         {
@@ -418,6 +420,7 @@ export const LEGAL_DOCUMENTS: Record<LegalSlug, Record<LegalLang, LegalDocument>
             'Հաշվի տվյալներ՝ անուն, էլ․ փոստի հասցե, պրոֆիլի նկար (ըստ ցանկության) և Google/Facebook մուտքի նույնականացուցիչ։',
             'Պատվերի և առաքման տվյալներ՝ հեռախոսահամար, քաղաք/մարզ, առաքման հասցե և պատվերների պատմություն։',
             'Տեխնիկական տվյալներ՝ անվտանգ HttpOnly նույնականացման cookie-ներ և անանունացված այցելության վիճակագրություն։',
+            'AI խորհրդատու Էնի․ չատում ձեր կողմից կամավոր գրված հարցերը անվտանգ մշակվում են մեր AI գործընկերոջ միջոցով բացառապես ապրանքների ընտրությանն օգնելու համար և երբեք չեն ներառում քարտային տվյալներ կամ գաղտնաբառեր (խնդրում ենք չատում չգրել քարտի տվյալներ)։',
           ],
         },
         {
