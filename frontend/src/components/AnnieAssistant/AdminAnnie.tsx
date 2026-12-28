@@ -16,6 +16,7 @@ import {
 import { useLanguage } from '@/context/LanguageContext';
 import { useAuth } from '@/context/AuthContext';
 import AnnieMessageText from './AnnieMessageText';
+import AnnieOrb from './AnnieOrb';
 import { useTypewriterPlaceholder } from './useTypewriterPlaceholder';
 import styles from './AnnieAssistant.module.css';
 
@@ -402,13 +403,10 @@ export default function AdminAnnie({
                 aria-label="Open Admin Annie assistant"
                 title={`${t.displayName} · Admin Ops`}
               >
-                <span className={styles.orbPlasma} aria-hidden="true" />
-                <span className={styles.orbPlasmaWave} aria-hidden="true" />
-                <span className={styles.orbCore} aria-hidden="true" />
-                <span className={styles.orbForeground}>
+                <AnnieOrb size="launcher" variant="admin">
                   <ShieldCheck size={20} className={styles.orbIcon} />
                   <span className={styles.launcherNameTag}>{t.displayName}</span>
-                </span>
+                </AnnieOrb>
               </button>
             </div>
           </motion.div>
@@ -441,9 +439,9 @@ export default function AdminAnnie({
             <div className={styles.sheetHandle} aria-hidden="true" />
             <div className={styles.header}>
               <div className={styles.headerIdentity}>
-                <span className={styles.avatarCircle}>
-                  <ShieldCheck size={20} />
-                </span>
+                <AnnieOrb size="avatar" variant="admin">
+                  <ShieldCheck size={18} className={styles.orbIcon} />
+                </AnnieOrb>
                 <div className={styles.headerText}>
                   <div className={styles.headerTitleRow}>
                     <span className={styles.agentName}>{t.displayName}</span>

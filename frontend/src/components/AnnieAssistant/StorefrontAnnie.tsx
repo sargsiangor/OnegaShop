@@ -19,6 +19,7 @@ import { Product } from '@/data/mockProducts';
 import { isMediaUrl, resolveMediaUrl } from '@/utils/mediaUrl';
 import ProductDetailsModal from '@/components/ProductDetailsModal/ProductDetailsModal';
 import AnnieMessageText from './AnnieMessageText';
+import AnnieOrb from './AnnieOrb';
 import { useTypewriterPlaceholder } from './useTypewriterPlaceholder';
 import styles from './AnnieAssistant.module.css';
 
@@ -462,13 +463,10 @@ export default function StorefrontAnnie() {
                 aria-label="Open Annie beauty assistant"
                 title={`${t.displayName} — OnegaShop`}
               >
-                <span className={styles.orbPlasma} aria-hidden="true" />
-                <span className={styles.orbPlasmaWave} aria-hidden="true" />
-                <span className={styles.orbCore} aria-hidden="true" />
-                <span className={styles.orbForeground}>
+                <AnnieOrb size="launcher" variant="storefront">
                   <Sparkles size={20} className={styles.orbIcon} />
                   <span className={styles.launcherNameTag}>{t.displayName}</span>
-                </span>
+                </AnnieOrb>
               </button>
             </div>
           </motion.div>
@@ -501,9 +499,9 @@ export default function StorefrontAnnie() {
             <div className={styles.sheetHandle} aria-hidden="true" />
             <div className={styles.header}>
               <div className={styles.headerIdentity}>
-                <span className={styles.avatarCircle}>
-                  <Sparkles size={19} />
-                </span>
+                <AnnieOrb size="avatar" variant="storefront">
+                  <Sparkles size={18} className={styles.orbIcon} />
+                </AnnieOrb>
                 <div className={styles.headerText}>
                   <div className={styles.headerTitleRow}>
                     <span className={styles.agentName}>{t.displayName}</span>

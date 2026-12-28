@@ -109,7 +109,7 @@
   color: #ffffff;
 }
 
-/* Living Gemini / Voice-Mode Flowing AI Aurora Orb */
+/* 3D Liquid-Glass AI Plasma Orb (organic multi-blob fluid light, zero flat spinning wheel) */
 .orbWrap {
   position: relative;
   display: inline-flex;
@@ -119,192 +119,308 @@
 
 .orbHalo {
   position: absolute;
-  inset: -6px;
+  inset: -7px;
   border-radius: 50%;
-  background: conic-gradient(
-    from 0deg,
-    rgba(var(--salmon-rgb), 0.72),
-    rgba(167, 139, 250, 0.65),
-    rgba(56, 189, 248, 0.65),
-    rgba(244, 114, 182, 0.7),
-    rgba(251, 191, 36, 0.55),
-    rgba(var(--salmon-rgb), 0.72)
-  );
-  filter: blur(11px);
-  opacity: 0.62;
+  background:
+    radial-gradient(circle at 30% 30%, rgba(var(--salmon-rgb), 0.65) 0%, transparent 62%),
+    radial-gradient(circle at 72% 72%, rgba(99, 102, 241, 0.55) 0%, transparent 64%),
+    radial-gradient(circle at 70% 28%, rgba(56, 189, 248, 0.52) 0%, transparent 60%);
+  filter: blur(13px);
+  opacity: 0.72;
   pointer-events: none;
-  animation: annieOrbSpin 7s linear infinite, annieHaloBreath 4s ease-in-out infinite alternate;
+  animation: annieHaloBreath 4.6s ease-in-out infinite alternate;
   will-change: transform, opacity;
 }
 
 .circleLauncher {
   position: relative;
-  width: 64px;
-  height: 64px;
+  width: 66px;
+  height: 66px;
   border-radius: 50%;
-  border: 1.5px solid rgba(255, 255, 255, 0.72);
+  border: none;
   padding: 0;
   background: transparent;
-  display: flex;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  overflow: hidden;
-  box-shadow:
-    0 14px 32px -6px rgba(24, 16, 28, 0.28),
-    0 0 22px rgba(var(--salmon-rgb), 0.34),
-    inset 0 1px 2px rgba(255, 255, 255, 0.85);
-  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), filter 0.25s ease;
 }
 
 .circleLauncher:hover {
   transform: translateY(-3px) scale(1.06);
+  filter: brightness(1.05);
+}
+
+.circleLauncher:active {
+  transform: translateY(-1px) scale(0.98);
+}
+
+/* Shared 3D Liquid-Glass Orb Container */
+.liquidOrb {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  overflow: hidden;
+  isolation: isolate;
+  /* Deep jewel twilight base tinted subtly with OnegaShop's theme so additive plasma never goes muddy */
+  background:
+    radial-gradient(circle at 26% 24%, rgba(255, 255, 255, 0.22) 0%, transparent 45%),
+    radial-gradient(circle at 68% 72%, rgba(var(--salmon-rgb), 0.68) 0%, transparent 62%),
+    radial-gradient(circle at 24% 78%, rgba(124, 58, 237, 0.78) 0%, transparent 65%),
+    linear-gradient(145deg, #24173c 0%, #3b1d5a 48%, #162244 100%);
   box-shadow:
-    0 18px 40px -6px rgba(24, 16, 28, 0.34),
-    0 0 34px rgba(var(--salmon-rgb), 0.48),
-    inset 0 1px 2px rgba(255, 255, 255, 0.95);
+    0 16px 34px -8px rgba(22, 12, 38, 0.44),
+    0 0 24px rgba(var(--salmon-rgb), 0.32),
+    inset 0 1.5px 2px rgba(255, 255, 255, 0.72),
+    inset 0 -8px 16px rgba(14, 8, 28, 0.45);
+  border: 1px solid rgba(255, 255, 255, 0.44);
 }
 
-/* Flowing multi-color plasma swirl */
-.orbPlasma {
-  position: absolute;
-  inset: -45%;
-  border-radius: 50%;
+.liquidOrbLauncher {
+  width: 66px;
+  height: 66px;
+}
+
+.liquidOrbAvatar {
+  width: 42px;
+  height: 42px;
+  flex-shrink: 0;
+  box-shadow:
+    0 8px 20px -4px rgba(22, 12, 38, 0.34),
+    0 0 14px rgba(var(--salmon-rgb), 0.28),
+    inset 0 1px 1.5px rgba(255, 255, 255, 0.72),
+    inset 0 -5px 10px rgba(14, 8, 28, 0.42);
+}
+
+.liquidOrbAdmin {
   background:
-    conic-gradient(
-      from 0deg,
-      var(--salmon) 0deg,
-      #f472b6 62deg,
-      #a78bfa 128deg,
-      #38bdf8 198deg,
-      #5eead4 252deg,
-      var(--salmon-soft) 310deg,
-      var(--salmon) 360deg
-    );
-  animation: annieOrbSpin 5.5s linear infinite;
-  will-change: transform;
+    radial-gradient(circle at 26% 24%, rgba(255, 255, 255, 0.2) 0%, transparent 45%),
+    radial-gradient(circle at 70% 70%, rgba(var(--salmon-rgb), 0.65) 0%, transparent 62%),
+    linear-gradient(145deg, #171b38 0%, #2b1d52 50%, #102a46 100%);
+}
+
+/* Organic Plasma Blobs — independent non-repeating liquid fluid paths */
+.plasmaBlob1,
+.plasmaBlob2,
+.plasmaBlob3,
+.plasmaBlob4 {
+  position: absolute;
+  border-radius: 50%;
   pointer-events: none;
-}
-
-/* Secondary drifting luminous wave for organic voice-orb motion */
-.orbPlasmaWave {
-  position: absolute;
-  inset: -35%;
-  border-radius: 50%;
-  background:
-    radial-gradient(circle at 28% 28%, rgba(255, 255, 255, 0.82) 0%, transparent 46%),
-    radial-gradient(circle at 76% 72%, rgba(56, 189, 248, 0.72) 0%, transparent 50%),
-    radial-gradient(circle at 25% 78%, rgba(192, 132, 252, 0.68) 0%, transparent 52%);
   mix-blend-mode: screen;
-  animation: annieOrbDrift 6.5s ease-in-out infinite alternate;
   will-change: transform;
-  pointer-events: none;
 }
 
-/* Translucent frosted center core: lets aurora glow softly while guaranteeing crisp readability */
-.orbCore {
+/* Blob 1: Live theme accent luminescence */
+.plasmaBlob1 {
+  width: 82%;
+  height: 76%;
+  top: -12%;
+  left: -14%;
+  background: radial-gradient(
+    circle at 50% 50%,
+    var(--salmon) 0%,
+    rgba(var(--salmon-rgb), 0.62) 45%,
+    transparent 74%
+  );
+  filter: blur(8px);
+  animation: annieBlobFloat1 5.3s ease-in-out infinite alternate;
+}
+
+/* Blob 2: Electric sky-cyan liquid shimmer */
+.plasmaBlob2 {
+  width: 78%;
+  height: 84%;
+  bottom: -16%;
+  right: -18%;
+  background: radial-gradient(
+    circle at 50% 50%,
+    #38bdf8 0%,
+    rgba(56, 189, 248, 0.56) 44%,
+    transparent 72%
+  );
+  filter: blur(9px);
+  animation: annieBlobFloat2 7.1s ease-in-out infinite alternate;
+}
+
+/* Blob 3: Vivid orchid-violet aurora cloud */
+.plasmaBlob3 {
+  width: 74%;
+  height: 74%;
+  top: 22%;
+  right: -12%;
+  background: radial-gradient(
+    circle at 50% 50%,
+    #c084fc 0%,
+    rgba(192, 132, 252, 0.58) 46%,
+    transparent 74%
+  );
+  filter: blur(8px);
+  animation: annieBlobFloat3 8.9s ease-in-out infinite alternate;
+}
+
+/* Blob 4: Rose-pearl silk wave */
+.plasmaBlob4 {
+  width: 66%;
+  height: 62%;
+  bottom: 4%;
+  left: -8%;
+  background: radial-gradient(
+    circle at 50% 50%,
+    #fb7185 0%,
+    rgba(251, 113, 133, 0.5) 45%,
+    transparent 72%
+  );
+  filter: blur(7px);
+  animation: annieBlobFloat4 6.4s ease-in-out infinite alternate;
+}
+
+/* Curved 3D glass specular highlight (top-left) + bottom-right internal caustic */
+.orbSpecular {
   position: absolute;
-  inset: 4.5px;
+  inset: 0;
+  border-radius: 50%;
+  background:
+    radial-gradient(ellipse 56% 36% at 32% 18%, rgba(255, 255, 255, 0.72) 0%, rgba(255, 255, 255, 0.14) 55%, transparent 78%),
+    radial-gradient(ellipse 50% 32% at 74% 86%, rgba(165, 243, 252, 0.42) 0%, transparent 72%);
+  pointer-events: none;
+  z-index: 2;
+}
+
+/* Subtle glass Fresnel rim & central contrast vignette so Annie text pops cleanly */
+.orbFresnel {
+  position: absolute;
+  inset: 0;
   border-radius: 50%;
   background: radial-gradient(
-    circle at 32% 28%,
-    rgba(255, 253, 251, 0.86) 0%,
-    rgba(255, 248, 252, 0.74) 58%,
-    rgba(255, 244, 248, 0.62) 100%
+    circle at 50% 54%,
+    rgba(20, 11, 34, 0.24) 0%,
+    rgba(20, 11, 34, 0.08) 54%,
+    transparent 74%
   );
-  backdrop-filter: blur(8px) saturate(150%);
-  -webkit-backdrop-filter: blur(8px) saturate(150%);
   box-shadow:
-    inset 0 1px 2px rgba(255, 255, 255, 0.94),
-    inset 0 -2px 6px rgba(var(--salmon-rgb), 0.22);
+    inset 0 0 0 1px rgba(255, 255, 255, 0.36),
+    inset 0 3px 8px rgba(255, 255, 255, 0.28),
+    inset 0 -6px 12px rgba(15, 8, 30, 0.38);
   pointer-events: none;
-  z-index: 1;
+  z-index: 3;
 }
 
-.orbForeground {
+.orbContent {
   position: relative;
-  z-index: 2;
+  z-index: 4;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 0.1rem;
-  color: #1c1412;
+  gap: 0.12rem;
+  color: #ffffff;
   pointer-events: none;
 }
 
 .orbIcon {
-  color: var(--salmon-deep);
-  filter: drop-shadow(0 1px 3px rgba(255, 255, 255, 0.9));
+  color: #ffffff;
+  filter: drop-shadow(0 1px 5px rgba(15, 8, 30, 0.55));
 }
 
 .launcherNameTag {
-  font-size: 0.66rem;
+  font-size: 0.67rem;
   font-weight: 800;
   letter-spacing: 0.03em;
   line-height: 1;
-  color: #1a1110;
+  color: #ffffff;
   text-shadow:
-    0 1px 6px rgba(255, 255, 255, 0.96),
-    0 0 10px rgba(255, 255, 255, 0.85);
+    0 1px 4px rgba(14, 7, 28, 0.82),
+    0 0 10px rgba(14, 7, 28, 0.52);
 }
 
 .onlineDot {
   position: absolute;
   top: 2px;
   right: 2px;
-  z-index: 4;
+  z-index: 5;
   width: 12px;
   height: 12px;
   border-radius: 50%;
-  background: #22a05b;
+  background: #22c55e;
   border: 2px solid #ffffff;
-  box-shadow: 0 0 8px rgba(34, 160, 91, 0.75);
+  box-shadow: 0 0 10px rgba(34, 197, 94, 0.8);
   pointer-events: none;
 }
 
 .adminDot {
   background: var(--salmon);
-  box-shadow: 0 0 8px rgba(var(--salmon-rgb), 0.75);
+  box-shadow: 0 0 10px rgba(var(--salmon-rgb), 0.85);
 }
 
-@keyframes annieOrbSpin {
+@keyframes annieBlobFloat1 {
   0% {
-    transform: rotate(0deg);
-  }
-  100% {
-    transform: rotate(360deg);
-  }
-}
-
-@keyframes annieOrbDrift {
-  0% {
-    transform: translate(-6%, -4%) rotate(0deg) scale(1);
+    transform: translate(0%, 0%) scale(1, 0.94);
   }
   50% {
-    transform: translate(5%, 6%) rotate(110deg) scale(1.08);
+    transform: translate(34%, 26%) scale(1.16, 0.92);
   }
   100% {
-    transform: translate(7%, -5%) rotate(220deg) scale(0.98);
+    transform: translate(18%, 48%) scale(0.95, 1.15);
+  }
+}
+
+@keyframes annieBlobFloat2 {
+  0% {
+    transform: translate(0%, 0%) scale(1.04, 0.96);
+  }
+  50% {
+    transform: translate(-38%, -22%) scale(0.92, 1.18);
+  }
+  100% {
+    transform: translate(-18%, -44%) scale(1.14, 0.92);
+  }
+}
+
+@keyframes annieBlobFloat3 {
+  0% {
+    transform: translate(0%, 0%) scale(0.96, 1.08);
+  }
+  50% {
+    transform: translate(-34%, 22%) scale(1.14, 0.9);
+  }
+  100% {
+    transform: translate(-22%, -28%) scale(1.02, 1.12);
+  }
+}
+
+@keyframes annieBlobFloat4 {
+  0% {
+    transform: translate(0%, 0%) scale(1.08, 0.92);
+  }
+  50% {
+    transform: translate(36%, -24%) scale(0.94, 1.12);
+  }
+  100% {
+    transform: translate(24%, -40%) scale(1.12, 0.96);
   }
 }
 
 @keyframes annieHaloBreath {
   0% {
-    opacity: 0.48;
-    transform: scale(0.96);
+    opacity: 0.5;
+    transform: scale(0.95);
   }
   100% {
-    opacity: 0.76;
-    transform: scale(1.05);
+    opacity: 0.82;
+    transform: scale(1.06);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .orbHalo,
-  .orbPlasma,
-  .orbPlasmaWave,
-  .avatarCircle::before {
+  .plasmaBlob1,
+  .plasmaBlob2,
+  .plasmaBlob3,
+  .plasmaBlob4 {
     animation: none;
   }
 }
@@ -364,44 +480,6 @@
   align-items: center;
   gap: 0.7rem;
   min-width: 0;
-}
-
-.avatarCircle {
-  position: relative;
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  overflow: hidden;
-  color: #ffffff;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  box-shadow:
-    0 6px 18px rgba(var(--salmon-rgb), 0.36),
-    0 0 14px rgba(167, 139, 250, 0.28);
-}
-
-.avatarCircle::before {
-  content: '';
-  position: absolute;
-  inset: -40%;
-  background: conic-gradient(
-    from 0deg,
-    var(--salmon) 0deg,
-    #f472b6 75deg,
-    #a78bfa 155deg,
-    #38bdf8 230deg,
-    var(--salmon-deep) 310deg,
-    var(--salmon) 360deg
-  );
-  animation: annieOrbSpin 6s linear infinite;
-}
-
-.avatarCircle svg {
-  position: relative;
-  z-index: 1;
-  filter: drop-shadow(0 1px 4px rgba(20, 12, 24, 0.45));
 }
 
 .headerText {
@@ -1088,26 +1166,13 @@
 }
 
 /* Dark Hero Ink Adaptation on / */
-:global(html[data-hero-ink='light']) .orbCore {
-  background: radial-gradient(
-    circle at 32% 28%,
-    rgba(28, 20, 32, 0.78) 0%,
-    rgba(20, 15, 24, 0.84) 70%,
-    rgba(16, 12, 20, 0.88) 100%
-  );
+:global(html[data-hero-ink='light']) .liquidOrb {
+  border-color: rgba(255, 255, 255, 0.58);
   box-shadow:
-    inset 0 1px 2px rgba(255, 255, 255, 0.35),
-    inset 0 -2px 6px rgba(var(--salmon-soft-rgb), 0.24);
-}
-
-:global(html[data-hero-ink='light']) .orbIcon {
-  color: #fffdfb;
-  filter: drop-shadow(0 1px 4px rgba(0, 0, 0, 0.55));
-}
-
-:global(html[data-hero-ink='light']) .launcherNameTag {
-  color: #fffdfb;
-  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.72);
+    0 16px 36px -6px rgba(0, 0, 0, 0.56),
+    0 0 28px rgba(var(--salmon-soft-rgb), 0.42),
+    inset 0 1.5px 2px rgba(255, 255, 255, 0.78),
+    inset 0 -8px 16px rgba(14, 8, 28, 0.48);
 }
 
 :global(html[data-hero-ink='light']) .greetingBubble {
@@ -1156,25 +1221,15 @@
     right: 20.5px;
   }
 
-  .circleLauncher {
-    width: 58px;
-    height: 58px;
-  }
-
-  .orbCore {
-    inset: 4px;
-    backdrop-filter: none;
-    -webkit-backdrop-filter: none;
-    background: radial-gradient(
-      circle at 32% 28%,
-      rgba(255, 253, 251, 0.9) 0%,
-      rgba(255, 248, 252, 0.82) 100%
-    );
+  .circleLauncher,
+  .liquidOrbLauncher {
+    width: 60px;
+    height: 60px;
   }
 
   .orbHalo {
-    inset: -4px;
-    filter: blur(8px);
+    inset: -5px;
+    filter: blur(9px);
   }
 
   .mobileBackdrop {
