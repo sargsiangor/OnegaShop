@@ -118,7 +118,7 @@ const COPY = {
 export default function StorefrontAnnie() {
   const pathname = usePathname();
   const { lang } = useLanguage();
-  const { addToCart, isCartDrawerOpen } = useCart();
+  const { cartItems, addToCart, isCartDrawerOpen } = useCart();
   const { isFavoritesDrawerOpen, isLoginModalOpen } = useAuth();
 
   const safeLang: 'en' | 'ru' | 'arm' =
@@ -133,7 +133,6 @@ export default function StorefrontAnnie() {
   const [showGreetingPill, setShowGreetingPill] = useState(false);
   const [input, setInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
-  const [addedIds, setAddedIds] = useState<Record<number, boolean>>({});
   const [viewingProduct, setViewingProduct] = useState<Product | null>(null);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [conversationSummary, setConversationSummary] = useState('');
@@ -355,7 +354,6 @@ export default function StorefrontAnnie() {
   const handleAddRecommended = (prod: RecommendedProduct) => {
     if (!prod.isAvailable || prod.quantity <= 0) return;
     addToCart(toModalProduct(prod), 1);
-    setAddedIds((prev) => ({ ...prev, [prod.id]: true }));
     setIsOpen(false);
   };
 
@@ -530,7 +528,9 @@ export default function StorefrontAnnie() {
                           prod.discountPrice < prod.price;
                         const activePrice = hasDiscount ? prod.discountPrice! : prod.price;
                         const inStock = prod.isAvailable && prod.quantity > 0;
-                        const isAdded = Boolean(addedIds[prod.id]);
+                        const cartEntry = cartItems.find((ci) => ci.product.id === prod.id);
+                        const cartQty = cartEntry?.quantity ?? 0;
+                        const isInCart = cartQty > 0;
 
                         return (
                           <div key={prod.id} className={styles.productCard}>
@@ -591,12 +591,14 @@ export default function StorefrontAnnie() {
                                 disabled={!inStock}
                                 onClick={() => handleAddRecommended(prod)}
                               >
-                                {isAdded ? <Check size={12} /> : <ShoppingBag size={12} />}
+                                {isInCart ? <Check size={12} /> : <ShoppingBag size={12} />}
                                 <span>
                                   {!inStock
                                     ? t.outOfStock
-                                    : isAdded
-                                      ? t.added
+                                    : isInCart
+                                      ? cartQty > 1
+                                        ? `${t.added} (${cartQty})`
+                                        : t.added
                                       : t.addToCart}
                                 </span>
                               </button>
