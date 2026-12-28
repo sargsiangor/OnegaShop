@@ -234,7 +234,10 @@ const ADMIN_TOOLS: GeminiFunctionDeclaration[] = [
         productIds: { type: 'ARRAY', items: { type: 'INTEGER' } },
         discountType: { type: 'STRING', enum: ['PERCENT', 'FIXED'] },
         value: { type: 'INTEGER' },
-        roundingStep: { type: 'INTEGER', enum: [0, 100, 500] },
+        roundingStep: {
+          type: 'INTEGER',
+          description: 'AMD rounding step: 0 (exact), 100 (nearest 100 AMD), or 500 (nearest 500 AMD).',
+        },
       },
       required: ['scopeType', 'discountType', 'value'],
     },
@@ -344,7 +347,10 @@ const ADMIN_TOOLS: GeminiFunctionDeclaration[] = [
         productIds: { type: 'ARRAY', items: { type: 'INTEGER' } },
         discountType: { type: 'STRING', enum: ['PERCENT', 'FIXED'] },
         value: { type: 'INTEGER' },
-        roundingStep: { type: 'INTEGER', enum: [0, 100, 500] },
+        roundingStep: {
+          type: 'INTEGER',
+          description: 'AMD rounding step: 0 (exact), 100 (nearest 100 AMD), or 500 (nearest 500 AMD).',
+        },
         isActive: { type: 'BOOLEAN' },
         startsAt: { type: 'STRING' },
         endsAt: { type: 'STRING' },
