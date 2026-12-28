@@ -171,9 +171,26 @@ export default function AdminAnnie({
   }, [messages, isLoading, isOpen]);
 
   useEffect(() => {
-    if (isOpen) {
-      setTimeout(() => inputRef.current?.focus(), 120);
+    if (!isOpen) return;
+    const isSmallScreen = typeof window !== 'undefined' && window.innerWidth <= 640;
+    const prevOverflow = document.body.style.overflow;
+    if (isSmallScreen) {
+      document.body.style.overflow = 'hidden';
     }
+    const handleEsc = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setIsOpen(false);
+      }
+    };
+    window.addEventListener('keydown', handleEsc);
+    const focusTimer = !isSmallScreen ? setTimeout(() => inputRef.current?.focus(), 120) : null;
+    return () => {
+      if (isSmallScreen) {
+        document.body.style.overflow = prevOverflow;
+      }
+      window.removeEventListener('keydown', handleEsc);
+      if (focusTimer) clearTimeout(focusTimer);
+    };
   }, [isOpen]);
 
   if (!isAuthenticated || userRole !== 'ADMIN') {
@@ -364,6 +381,17 @@ export default function AdminAnnie({
 
       <AnimatePresence>
         {isOpen && (
+          <motion.div
+            key="admin-annie-backdrop"
+            className={styles.mobileBackdrop}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.2 }}
+            onClick={() => setIsOpen(false)}
+          />
+        )}
+        {isOpen && (
           <motion.section
             key="admin-annie-window"
             className={`${styles.chatWindow} ${styles.adminWindow}`}
@@ -374,6 +402,7 @@ export default function AdminAnnie({
             role="dialog"
             aria-label="Annie Admin Operations Assistant"
           >
+            <div className={styles.sheetHandle} aria-hidden="true" />
             <div className={styles.header}>
               <div className={styles.headerIdentity}>
                 <span className={styles.avatarCircle}>
@@ -601,6 +630,7 @@ export default function AdminAnnie({
               <input
                 ref={inputRef}
                 type="text"
+                enterKeyHint="send"
                 className={styles.composerInput}
                 value={input}
                 onChange={(e) => setInput(e.target.value)}

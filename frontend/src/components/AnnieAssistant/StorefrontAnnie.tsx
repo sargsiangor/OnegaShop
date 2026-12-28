@@ -219,10 +219,27 @@ export default function StorefrontAnnie() {
   }, [messages, isLoading, isOpen]);
 
   useEffect(() => {
-    if (isOpen) {
-      setTimeout(() => inputRef.current?.focus(), 120);
+    if (!isOpen) return;
+    const isSmallScreen = typeof window !== 'undefined' && window.innerWidth <= 640;
+    const prevOverflow = document.body.style.overflow;
+    if (isSmallScreen) {
+      document.body.style.overflow = 'hidden';
     }
-  }, [isOpen]);
+    const handleEsc = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && !viewingProduct) {
+        setIsOpen(false);
+      }
+    };
+    window.addEventListener('keydown', handleEsc);
+    const focusTimer = !isSmallScreen ? setTimeout(() => inputRef.current?.focus(), 120) : null;
+    return () => {
+      if (isSmallScreen) {
+        document.body.style.overflow = prevOverflow;
+      }
+      window.removeEventListener('keydown', handleEsc);
+      if (focusTimer) clearTimeout(focusTimer);
+    };
+  }, [isOpen, viewingProduct]);
 
   if (!isAllowedPage) return null;
 
@@ -424,6 +441,17 @@ export default function StorefrontAnnie() {
 
       <AnimatePresence>
         {isOpen && (
+          <motion.div
+            key="storefront-annie-backdrop"
+            className={styles.mobileBackdrop}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.2 }}
+            onClick={() => setIsOpen(false)}
+          />
+        )}
+        {isOpen && (
           <motion.section
             key="storefront-annie-window"
             className={styles.chatWindow}
@@ -434,6 +462,7 @@ export default function StorefrontAnnie() {
             role="dialog"
             aria-label="Annie Beauty Assistant"
           >
+            <div className={styles.sheetHandle} aria-hidden="true" />
             <div className={styles.header}>
               <div className={styles.headerIdentity}>
                 <span className={styles.avatarCircle}>
@@ -641,6 +670,7 @@ export default function StorefrontAnnie() {
               <input
                 ref={inputRef}
                 type="text"
+                enterKeyHint="send"
                 className={styles.composerInput}
                 value={input}
                 onChange={(e) => setInput(e.target.value)}

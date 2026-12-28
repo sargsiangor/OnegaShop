@@ -487,11 +487,11 @@
   transition: background 0.8s ease, border-color 0.8s ease, box-shadow 0.8s ease;
 }
 
-/* Floating Back-to-Top Glass Button */
+/* Floating Back-to-Top Glass Button — positioned cleanly beside Annie without colliding */
 .scrollTopBtn {
   position: fixed;
-  right: 1.15rem;
-  bottom: calc(1.15rem + env(safe-area-inset-bottom, 0px));
+  right: 94px;
+  bottom: calc(30px + env(safe-area-inset-bottom, 0px));
   z-index: 950;
   width: 44px;
   height: 44px;
@@ -759,6 +759,16 @@
     padding: 2.5rem 1.25rem;
     font-size: 0.98rem;
     border-radius: 18px;
+  }
+
+  .scrollTopBtn {
+    right: 78px;
+    bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+    width: 42px;
+    height: 42px;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    background: rgba(255, 252, 250, 0.95);
   }
 }
 
