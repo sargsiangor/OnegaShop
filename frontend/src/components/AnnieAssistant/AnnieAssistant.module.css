@@ -422,6 +422,15 @@
   box-shadow: 0 6px 16px -6px rgba(24, 16, 14, 0.12);
 }
 
+.productThumbBtn {
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  flex-shrink: 0;
+  border-radius: 11px;
+}
+
 .productThumb {
   width: 52px;
   height: 52px;
@@ -522,12 +531,17 @@
 }
 
 .viewProductMiniLink {
-  font-size: 0.7rem;
+  border: none;
+  background: transparent;
+  padding: 0.1rem 0.2rem;
+  font-family: inherit;
+  font-size: 0.72rem;
   font-weight: 600;
   color: #5c4944;
   text-align: center;
   text-decoration: underline;
   text-underline-offset: 2px;
+  cursor: pointer;
 }
 
 .viewProductMiniLink:hover {

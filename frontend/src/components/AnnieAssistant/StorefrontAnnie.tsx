@@ -2,7 +2,6 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
-import Link from 'next/link';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   Sparkles,
@@ -16,7 +15,9 @@ import {
 import { useLanguage } from '@/context/LanguageContext';
 import { useCart } from '@/context/CartContext';
 import { useAuth } from '@/context/AuthContext';
+import { Product } from '@/data/mockProducts';
 import { isMediaUrl, resolveMediaUrl } from '@/utils/mediaUrl';
+import ProductDetailsModal from '@/components/ProductDetailsModal/ProductDetailsModal';
 import AnnieMessageText from './AnnieMessageText';
 import styles from './AnnieAssistant.module.css';
 
@@ -133,6 +134,7 @@ export default function StorefrontAnnie() {
   const [input, setInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [addedIds, setAddedIds] = useState<Record<number, boolean>>({});
+  const [viewingProduct, setViewingProduct] = useState<Product | null>(null);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [conversationSummary, setConversationSummary] = useState('');
   const [summarizedCount, setSummarizedCount] = useState(0);
@@ -319,24 +321,40 @@ export default function StorefrontAnnie() {
     }
   };
 
+  const toModalProduct = (prod: RecommendedProduct): Product =>
+    ({
+      id: prod.id,
+      name: prod.name,
+      price: prod.price,
+      discountPrice: prod.discountPrice ?? undefined,
+      quantity: prod.quantity,
+      isAvailable: prod.isAvailable,
+      category: prod.category,
+      subcategory1: prod.subcategory1,
+      brand: prod.brand ?? undefined,
+      image: prod.image ?? undefined,
+      images: prod.image ? [prod.image] : [],
+    }) as any;
+
+  const handleViewRecommended = async (prod: RecommendedProduct) => {
+    // Open the exact product modal immediately, then hydrate full description/likes from API
+    setViewingProduct(toModalProduct(prod));
+    try {
+      const res = await fetch(`${API_URL}/api/products/${prod.id}`);
+      if (res.ok) {
+        const full = await res.json();
+        if (full && full.id === prod.id) {
+          setViewingProduct((curr) => (curr && curr.id === prod.id ? full : curr));
+        }
+      }
+    } catch {
+      // Keep immediate card data if network refresh fails
+    }
+  };
+
   const handleAddRecommended = (prod: RecommendedProduct) => {
     if (!prod.isAvailable || prod.quantity <= 0) return;
-    addToCart(
-      {
-        id: prod.id,
-        name: prod.name,
-        price: prod.price,
-        discountPrice: prod.discountPrice ?? undefined,
-        quantity: prod.quantity,
-        isAvailable: prod.isAvailable,
-        category: prod.category,
-        subcategory1: prod.subcategory1,
-        brand: prod.brand ?? undefined,
-        image: prod.image ?? undefined,
-        images: prod.image ? [prod.image] : [],
-      } as any,
-      1,
-    );
+    addToCart(toModalProduct(prod), 1);
     setAddedIds((prev) => ({ ...prev, [prod.id]: true }));
     setIsOpen(false);
   };
@@ -516,19 +534,38 @@ export default function StorefrontAnnie() {
 
                         return (
                           <div key={prod.id} className={styles.productCard}>
-                            <div className={styles.productThumb}>
-                              {prod.image && isMediaUrl(prod.image) ? (
-                                <img
-                                  src={resolveMediaUrl(prod.image)}
-                                  alt={displayName}
-                                  referrerPolicy="no-referrer"
-                                />
-                              ) : (
-                                <span>{prod.image || '✨'}</span>
-                              )}
-                            </div>
+                            <button
+                              type="button"
+                              className={styles.productThumbBtn}
+                              onClick={() => void handleViewRecommended(prod)}
+                              aria-label={displayName}
+                            >
+                              <div className={styles.productThumb}>
+                                {prod.image && isMediaUrl(prod.image) ? (
+                                  <img
+                                    src={resolveMediaUrl(prod.image)}
+                                    alt={displayName}
+                                    referrerPolicy="no-referrer"
+                                  />
+                                ) : (
+                                  <span>{prod.image || '✨'}</span>
+                                )}
+                              </div>
+                            </button>
 
-                            <div className={styles.productCardInfo}>
+                            <div
+                              className={styles.productCardInfo}
+                              role="button"
+                              tabIndex={0}
+                              onClick={() => void handleViewRecommended(prod)}
+                              onKeyDown={(e) => {
+                                if (e.key === 'Enter' || e.key === ' ') {
+                                  e.preventDefault();
+                                  void handleViewRecommended(prod);
+                                }
+                              }}
+                              style={{ cursor: 'pointer' }}
+                            >
                               {prod.brand && (
                                 <span className={styles.productCardBrand}>{prod.brand}</span>
                               )}
@@ -563,13 +600,13 @@ export default function StorefrontAnnie() {
                                       : t.addToCart}
                                 </span>
                               </button>
-                              <Link
-                                href={`/products?search=${encodeURIComponent(prod.name?.en || displayName)}`}
+                              <button
+                                type="button"
                                 className={styles.viewProductMiniLink}
-                                onClick={() => setIsOpen(false)}
+                                onClick={() => void handleViewRecommended(prod)}
                               >
                                 {t.viewBtn}
-                              </Link>
+                              </button>
                             </div>
                           </div>
                         );
@@ -621,6 +658,12 @@ export default function StorefrontAnnie() {
           </motion.section>
         )}
       </AnimatePresence>
+
+      <ProductDetailsModal
+        product={viewingProduct}
+        isOpen={Boolean(viewingProduct)}
+        onClose={() => setViewingProduct(null)}
+      />
     </>
   );
 }
