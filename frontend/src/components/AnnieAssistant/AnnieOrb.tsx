@@ -4,18 +4,16 @@ import React from 'react';
 import styles from './AnnieAssistant.module.css';
 
 interface AnnieOrbProps {
-  /** 'launcher' = 64px orb with icon + name; 'avatar' = 42px chat header orb */
+  /** 'launcher' = 66px organic morphing AI blob; 'avatar' = 42px chat header blob */
   size?: 'launcher' | 'avatar';
-  /** Visual accent tweak for Admin Ops */
   variant?: 'storefront' | 'admin';
   children?: React.ReactNode;
 }
 
 /**
- * 3D Liquid-Glass AI Plasma Orb:
- * Uses 4 independently drifting soft radial plasma clouds on prime-ratio orbits
- * + top-left glass specular reflection + opposite Fresnel caustic refraction.
- * Avoids flat spinning conic-gradient wheels and muddy color intersections.
+ * Modern Matte-Luminous Organic AI Blob (inspired by soft fluid AI assistants):
+ * Gently morphing organic silhouette + airy theme-harmonized cloud gradients
+ * without glossy/plastic reflections.
  */
 export default function AnnieOrb({
   size = 'launcher',
@@ -29,17 +27,13 @@ export default function AnnieOrb({
         variant === 'admin' ? styles.liquidOrbAdmin : ''
       }`}
     >
-      {/* 4 organic drifting plasma clouds (prime-ratio durations -> non-repeating fluid motion) */}
+      {/* Soft drifting luminous pastel clouds */}
       <span className={styles.plasmaBlob1} aria-hidden="true" />
       <span className={styles.plasmaBlob2} aria-hidden="true" />
       <span className={styles.plasmaBlob3} aria-hidden="true" />
       <span className={styles.plasmaBlob4} aria-hidden="true" />
 
-      {/* 3D crystal glass lighting: specular highlight + Fresnel rim + caustic bounce */}
-      <span className={styles.orbSpecular} aria-hidden="true" />
-      <span className={styles.orbFresnel} aria-hidden="true" />
-
-      {/* Crisp foreground content (icon / Annie label) */}
+      {/* Crisp centered foreground icon / name */}
       {children && <span className={styles.orbContent}>{children}</span>}
     </span>
   );
